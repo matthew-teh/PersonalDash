@@ -5,8 +5,6 @@ services:
     restart: unless-stopped
     ulimits:
       memlock: -1
-    ports:
-      - "65501:6379"
     volumes:
       - dragonflydata:/data
     command: 
@@ -16,18 +14,9 @@ services:
     image: cturra/ntp:latest
     container_name: FlexDashV6NTP
     restart: unless-stopped
-    ports:
-      - "65502:123/udp"
     environment:
       - NTP_SERVERS=time.cloudflare.com, time.google.com
 
-  flexdash:
-    image: FlexDashV6:latest
-    container_name: FlexDashV6APP
-    ports:
-      - "65510:65510"
-    restart: unless-stopped
-    
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: FlexDashTunnelV5
@@ -36,6 +25,12 @@ services:
     depends_on:
       - flexdash
 
-
+  flexdash:
+    image: FlexDashV6:latest
+    container_name: FlexDashV6APP
+    ports:
+      - "65510:65510"
+    restart: unless-stopped
+    
 volumes:
   dragonflydata: 

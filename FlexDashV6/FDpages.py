@@ -1468,7 +1468,7 @@ def landing() -> rx.Component:
                             rx.accordion.root(
                                 rx.accordion.item(
                                     header = "Is it completely free?",
-                                    content= "Yes, FlexDash is completely free, open sourced on GitHub. \n Though some widgets might get rate-limited as we using public api.", 
+                                    content= "Yes, FlexDash is completely free, open sourced on GitHub. \n Though some widgets might get rate-limited as we are  using public api.", 
                                 ),
                                 rx.accordion.item(
                                     header = "Who created this?",
@@ -1476,15 +1476,24 @@ def landing() -> rx.Component:
                                 ),
                                 rx.accordion.item(
                                     header = "Will this website shutdown?",
-                                    content = "I will host this website until Terra Week 10 ( After Review ), because my school started. I couldn't update anymore."
+                                    content = "I will host this website until Terra Week 10 ( after review ), because my school started. I won't be able to update anymore."
                                 ),
                                 rx.accordion.item(
                                     header = "Is my data secure?",
                                     content = "Yes, we encrypt all passwords with Argon2, database are only accessible by Reflex Python using a .env password.",
                                 ),
+                                rx.accordion.item(
+                                    header = "Can I self-host FlexDash?",
+                                    content = rx.flex(rx.hstack(rx.text("Yes. Refer our RUNNING.md at"), rx.link(rx.image(src="/lockup-github-16.svg", filter="invert(100%)", opacity=0.8, _hover={"opacity": 0.6}), href="https://github.com/matthew-teh/PersonalDash/blob/main/RUNNING.md", is_external=True), align="center"),),
+                                ),
+                                rx.accordion.item(
+                                    header = "Are mobile devices supported?",
+                                    content = "Not yet, we have planned this at FlexDash V7",
+                                ),
+                                
                                 collapsible=True,
                                 width="100%",
-                                type="single",
+                                type="multiple",
                                 variant="soft",
                             ),
                             width="70%",

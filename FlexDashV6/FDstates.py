@@ -539,8 +539,10 @@ class Landing(rx.State):
     on_page = ""
 
     @rx.event
-    def init(self):
+    async def init(self):
         self.on_page = self.router.url.path.lower()
+        setting = await self.get_state(Setting)
+        setting.color_name = "gray"
         yield type(self).update_crypto()
         
 

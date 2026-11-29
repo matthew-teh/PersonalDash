@@ -1,0 +1,28 @@
+services:
+  dragonfly_db:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly
+    container_name: FlexDashV6Dragonfly
+    restart: unless-stopped
+    ulimits:
+      memlock: -1
+    volumes:
+      - dragonflydata:/data
+    command: 
+      - "--snapshot_cron=*/5 * * * *"
+
+  ntp:
+    image: cturra/ntp:latest
+    container_name: FlexDashV6NTP
+    restart: unless-stopped
+    environment:
+      - NTP_SERVERS=time.cloudflare.com, time.google.com
+
+  flexdash:
+    image: FlexDashV6:latest
+    container_name: FlexDashV6APP
+    ports:
+      - "65510:65510"
+    restart: unless-stopped
+    
+volumes:
+  dragonflydata: 
