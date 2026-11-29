@@ -1,8 +1,6 @@
 import reflex as rx
 from . import FDpages
 
-
-
 app = rx.App(
     stylesheets=[
         '/styles.css',

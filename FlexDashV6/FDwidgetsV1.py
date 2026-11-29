@@ -1,6 +1,6 @@
 import reflex as rx
 
-from .FDstates import Dashboard
+from .FDstates import *
 
 def crypto_widget(widget) -> rx.Component:
     return rx.box(
@@ -87,7 +87,7 @@ def crypto_widget(widget) -> rx.Component:
         overflow="hidden",
         width="100%",
         aspect_ratio=" 1/1",
-        style={"background_color": Dashboard.colors["widget"]},
+        style={"background_color": Setting.color["widgets"]},
         border_radius=Dashboard.smoothness,
     )
 
@@ -184,7 +184,7 @@ def weather_widget(widget) -> rx.Component:
         overflow="hidden",
         width="100%",
         aspect_ratio=" 1/1",
-        style={"background_color": Dashboard.colors["widget"]},
+        style={"background_color": Setting.color["widgets"]},
         border_radius=Dashboard.smoothness,
     )
 
@@ -257,7 +257,7 @@ def worldclock_widget(widget) -> rx.Component:
         overflow="hidden",
         width="100%",
         aspect_ratio=" 1/1",
-        style={"background_color": Dashboard.colors["widget"]},
+        style={"background_color": Setting.color["widgets"]},
         border_radius=Dashboard.smoothness,
     )
 
@@ -337,7 +337,7 @@ def pomodoro_widget(widget) -> rx.Component:
         overflow="hidden",
         width="100%",
         aspect_ratio=" 1/1",
-        style={"background_color": Dashboard.colors["widget"]},
+        style={"background_color": Setting.color["widgets"]},
         border_radius=Dashboard.smoothness,
     )
 
@@ -346,7 +346,7 @@ def quicknotes_widget(widget) -> rx.Component:
         rx.hstack(
             
             rx.cond(
-                Dashboard.appearance == "dark",
+                Setting.appearance == "dark",
                 rx.image(src="/lucide_icons/book_dark.svg", height="42px", width="42px"),
                 rx.image(src="/lucide_icons/book_light.svg", height="42px", width="42px")
             ),
@@ -367,7 +367,7 @@ def quicknotes_widget(widget) -> rx.Component:
                 on_change=lambda val: Dashboard.save_notes(widget["id"], val),
                 width="100%",
                 height="100%",
-                color=Dashboard.colors["text"],
+                color=Setting.color["texts"],
                 on_blur=Dashboard.sync_up_cloud
             ),
             width="100%",
@@ -378,7 +378,7 @@ def quicknotes_widget(widget) -> rx.Component:
         overflow="hidden",
         width="100%",
         aspect_ratio=" 1/1",
-        style={"background_color": Dashboard.colors["widget"]},
+        style={"background_color": Setting.color["widgets"]},
         border_radius=Dashboard.smoothness,
     )
 
@@ -386,7 +386,7 @@ def terracd_widget(widget) -> rx.Component:
     return rx.box(
         rx.hstack(
             rx.cond(
-                Dashboard.appearance == "dark",
+                Setting.appearance == "dark",
                 rx.image(src="/lucide_icons/clock_fading_dark.svg", height="42px", width="42px"),
                 rx.image(src="/lucide_icons/clock_fading_light.svg", height="42px", width="42px")
         ),
@@ -425,6 +425,6 @@ def terracd_widget(widget) -> rx.Component:
         overflow="hidden",
         width="100%",
         aspect_ratio=" 1/1",
-        style={"background_color": Dashboard.colors["widget"]},
+        style={"background_color": Setting.color["widgets"]},
         border_radius=Dashboard.smoothness,
     )

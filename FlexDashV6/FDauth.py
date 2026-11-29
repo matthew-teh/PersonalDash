@@ -1,32 +1,28 @@
 import reflex as rx
-import redis
-import json 
-import hashlib
-import secrets
-import time
-import humanize
+import redis, json, hashlib, secrets, time, humanize, os
 from user_agents import parse
 from typing import cast
 from argon2 import PasswordHasher 
 from datetime import datetime, timezone
+from dotenv import load_dotenv
 from .FDapi import worldclock_get_time
 
 ph = PasswordHasher()
-ENV = 'DEV' 
-# TODO REWRITE ENV SETUP 
 
-if ENV == 'DEV':
+load_dotenv()
+
+if os.getenv("ENV") == 'DEV':
     r = redis.Redis(
         host= 'localhost',
-        port= 65501,
+        port= 65515,
         decode_responses= True
     )
 
 else:
     r = redis.Redis(
-        host= 'dragonfly_db',
-        port= 6379,
-        decode_responses= True
+        host='dragonfly_db',
+        port=6379,
+        decode_responses=True
     )
 
 class Auth(rx.State):

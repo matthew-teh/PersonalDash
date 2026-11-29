@@ -1,6 +1,6 @@
 import reflex as rx
 
-from .FDstates import Dashboard, Landing
+from .FDstates import *
 from .FDauth import Auth
 from . import FDwidgetsV1
 from . import FDwidgetsV2
@@ -9,12 +9,12 @@ from . import FDwidgetsV2
 def sidebar_items(name: str, image: str, link: str, redirect: bool) -> rx.Component:
     return rx.button(
         rx.hstack(
-            rx.image(src=f"{image}_{Dashboard.appearance}.svg"),
-            rx.cond(Dashboard.expanded, rx.text(name, font_size="16px", color=Dashboard.colors["text"], white_space="nowrap"), rx.fragment()),
+            rx.image(src=f"{image}_{Setting.appearance}.svg"),
+            rx.cond(Setting.expanded, rx.text(name, font_size="16px", color=Setting.color["texts"], white_space="nowrap"), rx.fragment()),
             width="100%",
             height="100%",
             align="center",
-            justify=rx.cond(Dashboard.expanded, "start", "center"),
+            justify=rx.cond(Setting.expanded, "start", "center"),
         ),
         opacity = rx.cond(Dashboard.page == link.lower(), 1 , 0.5),
         _hover={"opacity": 1.0},
@@ -27,7 +27,7 @@ def sidebar_items(name: str, image: str, link: str, redirect: bool) -> rx.Compon
         border = rx.cond(
             Dashboard.page == link.lower(), 
             rx.cond(
-                Dashboard.appearance=="dark",
+                Setting.appearance=="dark",
                 "1px solid rgba(255, 255, 255, 0.2)",
                 "1px solid rgba(0, 0, 0, 0.2)"
             ),
@@ -37,12 +37,12 @@ def sidebar_items(name: str, image: str, link: str, redirect: bool) -> rx.Compon
 def sidebar_items_functional(name: str, image: str, function) -> rx.Component:
     return rx.button(
         rx.hstack(
-            rx.image(src=f"{image}_{Dashboard.appearance}.svg"),
-            rx.cond(Dashboard.expanded, rx.text(name, font_size="16px", color=Dashboard.colors["text"], white_space="nowrap"), ""),
+            rx.image(src=f"{image}_{Setting.appearance}.svg"),
+            rx.cond(Setting.expanded, rx.text(name, font_size="16px", color=Setting.color["texts"], white_space="nowrap"), ""),
             width="100%",
             height="100%",
             align_items="center",
-            justify=rx.cond(Dashboard.expanded, "start", "center"),
+            justify=rx.cond(Setting.expanded, "start", "center"),
         ),
         opacity = 0.5,
         _hover={"opacity": 1.0},
@@ -56,7 +56,7 @@ def sidebar_items_functional(name: str, image: str, function) -> rx.Component:
 
 def sidebar_separator(text) -> rx.Component:
     return rx.cond(
-        Dashboard.expanded,
+        Setting.expanded,
         rx.hstack(
             rx.separator(flex_grow="1"),
             rx.text(text, font_size="12px", opacity=0.8, white_space="nowrap"),
@@ -73,14 +73,14 @@ def sidebar() -> rx.Component:
         rx.vstack(
             rx.hstack(
                 rx.image(
-                    src=f"/logo_{Dashboard.appearance}.svg", 
+                    src=f"/logo_{Setting.appearance}.svg", 
                     border_radius="4px", 
-                    width=rx.cond(Dashboard.expanded, "19%", "48px"),
+                    width=rx.cond(Setting.expanded, "19%", "48px"),
                     height="auto",
-                    on_click=Dashboard.flip_expanded,
+                    on_click=Setting.flip_expanded,
                 ),
                 rx.cond(
-                    Dashboard.expanded,                
+                    Setting.expanded,                
                     rx.vstack(
                         rx.text("FlexDash V4", weight="bold", font_size="24px", white_space="nowrap"),
                         rx.text(Auth.logged_username, font_size="16px", opacity=0.5),
@@ -102,8 +102,8 @@ def sidebar() -> rx.Component:
                 sidebar_separator("Cloud Status"),
                 sidebar_items_functional("Sync now", "/lucide_icons/cloud_sync", Dashboard.sync_up_cloud),
                 rx.hstack(
-                    rx.image(src=f"/lucide_icons/cloud_check_{Dashboard.appearance}.svg"),
-                    rx.cond(Dashboard.expanded,rx.text(Dashboard.sync_status, white_space="nowrap"), rx.fragment()),
+                    rx.image(src=f"/lucide_icons/cloud_check_{Setting.appearance}.svg"),
+                    rx.cond(Setting.expanded,rx.text(Dashboard.sync_status, white_space="nowrap"), rx.fragment()),
                     opacity = 0.5,
                     _hover={"opacity": 1.0},
                     transition="opacity 0.2s ease-in-out",
@@ -111,13 +111,13 @@ def sidebar() -> rx.Component:
                     variant="ghost",
                     border_radius=Dashboard.smoothness,
                     height="32px",
-                    justify=rx.cond(Dashboard.expanded, "start", "center"),
+                    justify=rx.cond(Setting.expanded, "start", "center"),
                 ),
                 rx.flex(
                     rx.vstack(
-                        rx.image(src=f"lucide_icons/square_dashed_mouse_pointer_{Dashboard.appearance}.svg", opacity=rx.cond(Dashboard.parking, 1.0, 0.5)),
+                        rx.image(src=f"lucide_icons/square_dashed_mouse_pointer_{Setting.appearance}.svg", opacity=rx.cond(Dashboard.parking, 1.0, 0.5)),
                         rx.cond(
-                            Dashboard.expanded,
+                            Setting.expanded,
                             rx.cond(
                                 Dashboard.parking,
                                 rx.text("CURSOR PARKED HERE", opacity=1.0, white_space="nowrap"),
@@ -134,7 +134,7 @@ def sidebar() -> rx.Component:
                     height="100%",
                     width="100%",
                     border_radius= Dashboard.smoothness,
-                    background_color = Dashboard.colors["widget"],
+                    background_color = Setting.color["widgets"],
                     cursor="none",
                     on_mouse_enter=Dashboard.sidebar_parking(True),
                     on_mouse_leave=Dashboard.sidebar_parking(False),
@@ -152,11 +152,11 @@ def sidebar() -> rx.Component:
             height="100%",
             align="center"
         ),
-        width=rx.cond(Dashboard.expanded, "13%", "2.5%"),
+        width=rx.cond(Setting.expanded, "13%", "2.5%"),
         height="100%",
         padding="8px",
         border_radius=Dashboard.smoothness,
-        color=Dashboard.colors["text"],
+        color=Setting.color["texts"],
         overflow="hidden",
         style={
             "transition" : "width 0.2s ease-in-out",
@@ -176,7 +176,7 @@ def widget(name: str, type:str, image:str="", desc: str="", available: bool=Fals
             rx.cond(
                 image,
                 rx.image(
-                    src=f"{image}_{Dashboard.appearance}.svg",
+                    src=f"{image}_{Setting.appearance}.svg",
                     width="260px",
                     height="260px",
                     border_radius=Dashboard.smoothness,
@@ -187,7 +187,7 @@ def widget(name: str, type:str, image:str="", desc: str="", available: bool=Fals
             rx.box(
                 rx.text(desc),
                 rx.flex(
-                    rx.button(rx.text("Add to dashboard", color=Dashboard.colors["text"]), border_radius=Dashboard.smoothness, width="100%", background_color=Dashboard.colors["buttons"], on_click=Dashboard.add_widget(type)),
+                    rx.button(rx.text("Add to dashboard", color=Setting.color["texts"]), border_radius=Dashboard.smoothness, width="100%", background_color=Setting.color["buttons"], on_click=Dashboard.add_widget(type)),
                     width="100%",
                     opacity=rx.cond(is_active, 1, 0),   
                     transition="all 0.3s ease-in-out",
@@ -206,7 +206,7 @@ def widget(name: str, type:str, image:str="", desc: str="", available: bool=Fals
         on_mouse_enter=Dashboard.set_widget_store_name(type),
         on_mouse_leave=Dashboard.set_widget_store_name(value=""),
         border_radius=Dashboard.smoothness,
-        color=Dashboard.colors["text"]
+        color=Setting.color["texts"]
     )
 
 def render_widget(item: dict) -> rx.Component:
@@ -245,7 +245,7 @@ def show_devices(device: list):
         rx.table.cell(device[3]),
         rx.table.cell(
             rx.dialog.root(
-                rx.dialog.trigger(rx.button("Logout", variant='ghost', border_radius=Dashboard.smoothness, border=f"1px solid {Dashboard.colors["buttons"]}", on_click=Auth.clear)),
+                rx.dialog.trigger(rx.button("Logout", variant='ghost', border_radius=Dashboard.smoothness, border=f"1px solid {Setting.color["buttons"]}", on_click=Auth.clear)),
                 rx.dialog.content(
                     rx.vstack(
                         rx.hstack(
@@ -286,7 +286,7 @@ def circle_progress(progress, size, label) -> rx.Component:
             cy="50",
             r="40",
             fill="none",
-            stroke=Dashboard.colors["page"],
+            stroke=Setting.color["pages"],
             stroke_width=swid,
         ),
         rx.el.circle(
@@ -294,7 +294,7 @@ def circle_progress(progress, size, label) -> rx.Component:
             cy="50",
             r="40",
             fill="none",
-            stroke=Dashboard.colors["text"],
+            stroke=Setting.color["texts"],
             stroke_width=swid,
             stroke_dasharray=str(circumference),
             stroke_dashoffset=stroke_dashoffset,
@@ -311,7 +311,7 @@ def circle_progress(progress, size, label) -> rx.Component:
             y="50",
             text_anchor="middle",
             dominant_baseline="central",
-            fill=Dashboard.colors["text"], # Adjusted for your dark background
+            fill=Setting.color["texts"], # Adjusted for your dark background
             font_size="32px",
             font_weight="500",
             opacity=0.8

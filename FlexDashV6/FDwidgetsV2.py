@@ -1,6 +1,6 @@
 import reflex as rx
 
-from .FDstates import Dashboard
+from .FDstates import *
 from . import FDcomponents
 
 def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT WRONG.
@@ -18,7 +18,7 @@ def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT W
                     rx.spacer(),
                     rx.hover_card.root(
                         rx.hover_card.trigger(
-                            rx.icon("pencil-line", size=16, color=Dashboard.colors["text"],opacity=0.5,
+                            rx.icon("pencil-line", size=16, color=Setting.color["texts"],opacity=0.5,
                             background_color="transparent",
                             padding="0",
                             cursor="pointer",
@@ -28,7 +28,7 @@ def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT W
                             rx.vstack(
                                 rx.hstack(
                                     rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
-                                    rx.button(rx.text("SAVE", color=Dashboard.colors["text"]), background_color=Dashboard.colors["buttons"], opacity=0.6, _hover={"opacity": 1.0}, on_click=Dashboard.apply_any(widget["id"])),
+                                    rx.button(rx.text("SAVE", color=Setting.color["texts"]), background_color=Setting.color["buttons"], opacity=0.6, _hover={"opacity": 1.0}, on_click=Dashboard.apply_any(widget["id"])),
                                     justify="between",
                                     align="center",
                                     width="100%"
@@ -57,8 +57,8 @@ def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT W
 
                         direction="right",
                     ),
-                    rx.icon("rotate-cw", size=16, color=Dashboard.colors["text"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: Dashboard.update_widget(widget["id"])),
-                    rx.icon("trash", size=16, color=Dashboard.colors["text"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: Dashboard.delete_widget(widget["id"])),
+                    rx.icon("rotate-cw", size=16, color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: Dashboard.update_widget(widget["id"])),
+                    rx.icon("trash", size=16, color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: Dashboard.delete_widget(widget["id"])),
                     height="32px",
                     spacing="2",
                     align="center",
@@ -112,12 +112,12 @@ def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT W
             ),
             spacing="0",
             width="100%",
-            height="100%",
+            height="100%",  
         ),  
         overflow="hidden",
         width="100%",
         aspect_ratio=" 1/1",
-        style={"background_color": Dashboard.colors["widget"]},
+        style={"background_color": Setting.color["widgets"]},
         border_radius=Dashboard.smoothness,
         
     )   
@@ -139,17 +139,17 @@ def render_tasks(item):
         border_radius=Dashboard.smoothness,
         margin="2px",
         width="calc(100%-2px)",
-        background_color = Dashboard.colors["buttons"],
+        background_color = Setting.color["buttons"],
     )
 
 def checklist_widget(widget) -> rx.Component:
     return rx.box(
         rx.vstack(
             rx.hstack(
-                rx.image(src=f"/lucide_icons/list_checks_{Dashboard.appearance}.svg", width="30px"),
+                rx.image(src=f"/lucide_icons/list_checks_{Setting.appearance}.svg", width="30px"),
                 rx.text("CHECKLIST", weight="bold", font_size="20px"),
                 rx.spacer(),
-                rx.icon('trash', size=16, color=Dashboard.colors["text"], opacity=0.5, _hover={"opacity": 1.0}, on_click=lambda:Dashboard.delete_widget(widget["id"])),
+                rx.icon('trash', size=16, color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1.0}, on_click=lambda:Dashboard.delete_widget(widget["id"])),
                 align="center",
                 width="100%",
                 height="32px",
@@ -185,7 +185,7 @@ def checklist_widget(widget) -> rx.Component:
         overflow="hidden",
         width="100%",
         aspect_ratio="1/1",
-        background_color= Dashboard.colors["widget"],
+        background_color= Setting.color["widgets"],
         border_radius=Dashboard.smoothness
     )
 
@@ -195,11 +195,11 @@ def terracd_widget(widget) -> rx.Component:
     time = widget["data00"][0]["diff"].split("|")
     return rx.box(
         rx.hstack(
-            rx.image(src=f"/lucide_icons/clock_fading_{Dashboard.appearance}.svg", width="30px"),
+            rx.image(src=f"/lucide_icons/clock_fading_{Setting.appearance}.svg", width="30px"),
             rx.text("TERRA COUNTDOWN", weight="bold", font_size="20px"),
             rx.spacer(),
-            rx.icon("rotate-cw", size=16, color=Dashboard.colors["text"], opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.update_widget(widget["id"])),
-            rx.icon('trash', size=16, color=Dashboard.colors["text"], opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"])),
+            rx.icon("rotate-cw", size=16, color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.update_widget(widget["id"])),
+            rx.icon('trash', size=16, color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"])),
             spacing="2",
             align="center",
             width="100%",
@@ -229,6 +229,6 @@ def terracd_widget(widget) -> rx.Component:
         overflow="hidden",
         width="100%",
         aspect_ratio="1/1",
-        background_color=Dashboard.colors["widget"],
+        background_color=Setting.color["widgets"],
         border_radius=Dashboard.smoothness
     )

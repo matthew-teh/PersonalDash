@@ -13,6 +13,7 @@ dependencies = [
     "ntplib>=0.4.0",
     "openmeteo-requests>=1.7.5",
     "psutil>=7.2.2",
+    "python-dotenv>=1.2.4",
     "pytz>=2026.6",
     "redis>=7.4.1",
     "reflex==0.10.0",

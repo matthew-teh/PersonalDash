@@ -46,34 +46,77 @@ def load_json(json_path):
         print(e)
         return []
 
-class Dashboard(rx.State):
-    # ---- THEME START
-    appearance: Literal['dark', 'inherit', 'light'] = "dark"
+class Setting(rx.State):
+    basic: bool = False
     expanded: bool = False
-    colors = {
-        "name": "gray",
-        "text": "var(--gray-12)",
-        "buttons": "var(--gray-7)",
-        "widget": "var(--gray-2)",
-        "page": "var(--gray-1)",
-        "website": "var(--gray-1)"
+
+    appearance: Literal['dark', 'inherit', 'light'] = "dark"
+    theme = ["gray", "mauve", "sage", "olive", "sand", "tomato", "red", "ruby", "crimson", "pink", "plum", "purple", "violet",
+        "iris", "indigo", "blue", "cyan", "teal", "jade", "green", "grass", "bronze", "gold", "brown", "orange", "amber", "yellow", "lime",
+        "mint","sky"]
+    
+    color_name = "gray"
+    raw_color = {
+        "texts" : 12,
+        "buttons" : 7,
+        "widgets" : 2,
+        "pages" : 1,
     }
 
-    theme: list[themeSetting] = load_json("FlexDashV6/FDcolors.json")
+    color = {
+        "texts" :   f"var(--{color_name}-{raw_color["texts"]})",
+        "buttons" : f"var(--{color_name}-{raw_color["buttons"]})",
+        "widgets" : f"var(--{color_name}-{raw_color["widgets"]})",
+        "pages":    f"var(--{color_name}-{raw_color["pages"]})",
+    }
 
     @rx.event
     def flip_expanded(self):
         self.expanded = not self.expanded
-        
+
+    @rx.event
+    def toggle_setting(self):
+        self.basic = not self.basic
+
+    @rx.event
+    def set_default_color(self):
+        self.raw_color = {
+            "texts" : 12,
+            "buttons" : 7,
+            "widgets" : 2,
+            "pages" : 1,
+        }
+        print(self.raw_color)
+    
+    @rx.event
+    def refresh_color_list(self):
+        self.color = {
+            "texts" :   f"var(--{self.color_name}-{self.raw_color["texts"]})",
+            "buttons" : f"var(--{self.color_name}-{self.raw_color["buttons"]})",
+            "widgets" : f"var(--{self.color_name}-{self.raw_color["widgets"]})",
+            "pages":    f"var(--{self.color_name}-{self.raw_color["pages"]})",\
+        }
+
+    @rx.event
+    def set_color(self, category: str, value: int):
+        self.raw_color[category.lower()] = value
+
     @rx.event
     def edit_appearance(self, value):
         self.appearance = value
 
     @rx.event
     def edit_theme(self, value):
-        for t in self.theme:
-            if t["name"] == value:
-                self.colors = t
+        self.color_name = value
+        self.color = {
+            "texts" :   f"var(--{self.color_name}-{self.color["texts"]})",
+            "buttons" : f"var(--{self.color_name}-{self.color["buttons"]})",
+            "widgets" : f"var(--{self.color_name}-{self.color["widgets"]})",
+            "pages":    f"var(--{self.color_name}-{self.color["pages"]})",\
+        }
+
+class Dashboard(rx.State):
+    # ---- THEME START
 
     smoothness = "8px"
     @rx.event
@@ -530,11 +573,11 @@ class Landing(rx.State):
         "id" : "",
         "name" : "London",
         "type" : "",
-        "data00" : [{'lat': 51.511470794677734, 'lng': -0.1307830810546875, 'relative_humid': 82, 'precip': 0.0, 'wetcode': 'Overcast', 'temp': 5, 'windspd': 13, 'feeltemp': 1, 'useimg': 'weather_icons/cloudy.svg', 'cloudcvr': 100}], # PRECODED PREVENT OVER REQUEST.
+        "data00" : [{'lat': 51.511470794677734, 'lng': -0.1307830810546875, 'relative_humid': 82, 'precip': 0.0, 'wetcode': 'Overcast', 'temp': 5, 'windspd': 13, 'feeltemp': 1, 'useimg': 'weather_icons/cloudy.svg', 'cloudcvr': 100}], # PRECODED PREVENT OVER REQUEST. 
         "data01" : "",
         "data02": "",
         "data03" : 0,
-    }
+    } # type: ignore
 
     weather_name = ""
 

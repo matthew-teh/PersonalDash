@@ -6,7 +6,7 @@ services:
     ulimits:
       memlock: -1
     ports:
-      - "65501:6379"
+      - "65515:6379" 
     volumes:
       - dragonflydata:/data
     command: 
@@ -17,7 +17,7 @@ services:
     container_name: FlexDashV6NTP
     restart: unless-stopped
     ports:
-      - "65502:123/udp"
+      - "65516:123/udp"
     environment:
       - NTP_SERVERS=time.cloudflare.com, time.google.com
 

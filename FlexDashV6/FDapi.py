@@ -1,13 +1,14 @@
-import requests, time, openmeteo_requests, sqlite3, csv, ntplib, requests_cache
+import requests, time, openmeteo_requests, sqlite3, csv, ntplib, requests_cache, os
 from zoneinfo import ZoneInfo
 from contextlib import closing
 from pathlib import Path
 from datetime import datetime, timezone, timedelta, UTC
 from pytz import timezone
+from dotenv import load_dotenv
 
-ENV = "DEV" # DOCKER
- # TODO REWRITE ENV SETUP. 
- 
+load_dotenv()
+ENV = os.getenv("ENV")
+
 session = requests_cache.CachedSession(
     'binance_cache',  # Name of the local cache file/storage
     expire_after=120,  # Cache time-to-live in seconds
@@ -188,9 +189,9 @@ def worldclock_get_time(term: str = ""):
     client = ntplib.NTPClient()
 
     if ENV == "DEV":
-        response = client.request('localhost', port="65502", version=3, timeout=1) # DEV USE 
+        response = client.request('localhost', port="65516", version=3, timeout=1)
     else: 
-        response = client.request('ntp', port="123", version=3, timeout=1) # DOCKER USE 
+        response = client.request('ntp', port="123", version=3, timeout=1) 
 
     dt_utc = datetime.fromtimestamp(response.tx_time, tz=UTC)
     zoneinfo = ZoneInfo(timezone_id)
@@ -204,9 +205,9 @@ def terracd_get_countdown(formatted=True):
     client = ntplib.NTPClient()
 
     if ENV == "DEV":
-        unix = client.request('localhost', port="65502", version=3, timeout=1).tx_time # DEV USE 
+        unix = client.request('localhost', port="65516", version=3, timeout=1).tx_time
     else: 
-        unix = client.request('ntp', port="123", version=3, timeout=1).tx_time # DOCKER USE 
+        unix = client.request('ntp', port="123", version=3, timeout=1).tx_time 
 
     ny_tz = timezone("America/New_York")
 
