@@ -118,7 +118,7 @@ def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT W
         width="100%",
         aspect_ratio=" 1/1",
         style={"background_color": Setting.color["widgets"]},
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
         
     )   
 
@@ -136,7 +136,7 @@ def render_tasks(item):
             transition="all ease-in-out 0.2s"
         ),
         padding = "8px",
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
         margin="2px",
         width="calc(100%-2px)",
         background_color = Setting.color["buttons"],
@@ -186,7 +186,7 @@ def checklist_widget(widget) -> rx.Component:
         width="100%",
         aspect_ratio="1/1",
         background_color= Setting.color["widgets"],
-        border_radius=Dashboard.smoothness
+        border_radius=Setting.smoothness
     )
 
 
@@ -230,5 +230,5 @@ def terracd_widget(widget) -> rx.Component:
         width="100%",
         aspect_ratio="1/1",
         background_color=Setting.color["widgets"],
-        border_radius=Dashboard.smoothness
+        border_radius=Setting.smoothness
     )

@@ -88,7 +88,7 @@ def crypto_widget(widget) -> rx.Component:
         width="100%",
         aspect_ratio=" 1/1",
         style={"background_color": Setting.color["widgets"]},
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
     )
 
 def weather_widget(widget) -> rx.Component:
@@ -185,7 +185,7 @@ def weather_widget(widget) -> rx.Component:
         width="100%",
         aspect_ratio=" 1/1",
         style={"background_color": Setting.color["widgets"]},
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
     )
 
 def worldclock_widget(widget) -> rx.Component:
@@ -258,7 +258,7 @@ def worldclock_widget(widget) -> rx.Component:
         width="100%",
         aspect_ratio=" 1/1",
         style={"background_color": Setting.color["widgets"]},
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
     )
 
 def pomodoro_widget(widget) -> rx.Component:
@@ -338,7 +338,7 @@ def pomodoro_widget(widget) -> rx.Component:
         width="100%",
         aspect_ratio=" 1/1",
         style={"background_color": Setting.color["widgets"]},
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
     )
 
 def quicknotes_widget(widget) -> rx.Component:
@@ -379,7 +379,7 @@ def quicknotes_widget(widget) -> rx.Component:
         width="100%",
         aspect_ratio=" 1/1",
         style={"background_color": Setting.color["widgets"]},
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
     )
 
 def terracd_widget(widget) -> rx.Component:
@@ -426,5 +426,5 @@ def terracd_widget(widget) -> rx.Component:
         width="100%",
         aspect_ratio=" 1/1",
         style={"background_color": Setting.color["widgets"]},
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
     )

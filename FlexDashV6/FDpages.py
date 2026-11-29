@@ -30,7 +30,7 @@ def home() -> rx.Component:
                     width=rx.cond(Setting.expanded, "87%", "100%"), 
                     height="100%", 
                     background_color = Setting.color["pages"], 
-                    border_radius=Dashboard.smoothness
+                    border_radius=Setting.smoothness
                 ),
                 rx.box(
                     rx.scroll_area(
@@ -40,7 +40,7 @@ def home() -> rx.Component:
                                 lambda item: render_widget(item)
                             ),
                             padding="8px",
-                            columns=Dashboard.widget_per_row,
+                            columns=Setting.widget_per_row,
                             gap="8px",
                         ),
                     ),
@@ -55,14 +55,14 @@ def home() -> rx.Component:
                         display="None",
                     ),
                     rx.moment(
-                        interval= Dashboard.interval.to(int), # type: ignore
+                        interval= Setting.interval.to(int), # type: ignore
                         on_change=Dashboard.sync_up_cloud,
                         display="None"
                     ),
                     width=rx.cond(Setting.expanded, "87%", "100%"), 
                     height="100%", 
                     background_color = Setting.color["pages"], 
-                    border_radius=Dashboard.smoothness
+                    border_radius=Setting.smoothness
                 ),
             ),
             width="100%",
@@ -133,7 +133,7 @@ def widgets() -> rx.Component:
                 width=rx.cond(Setting.expanded, "87%", "100%"), 
                 height="100%", 
                 background_color = Setting.color["pages"], 
-                border_radius=Dashboard.smoothness),
+                border_radius=Setting.smoothness),
                 
             width="100%",
             height="100%",
@@ -218,8 +218,8 @@ def settings() -> rx.Component:
                                                 rx.segmented_control.item(rx.text("Curved"), value="16px"),
                                                 rx.segmented_control.item(rx.text("Pill"), value="32px"),
                                                 width="100%",
-                                                value=Dashboard.smoothness,
-                                                on_change=Dashboard.edit_smoothness,     # type: ignore
+                                                value=Setting.smoothness,
+                                                on_change=Setting.set_smoothness,     # type: ignore
                                             ),
                                             rx.text("WIDGETS PER ROW", font_size="16px", weight="bold", margin_top="16px"),
                                             rx.segmented_control.root(
@@ -229,8 +229,8 @@ def settings() -> rx.Component:
                                                 rx.segmented_control.item(rx.text("4"), value="4"),
                                                 rx.segmented_control.item(rx.text("5"), value="5"),
                                                 rx.segmented_control.item(rx.text("6"), value="6"),
-                                                value=Dashboard.widget_per_row,
-                                                on_change=Dashboard.edit_wpr,
+                                                value=Setting.widget_per_row,
+                                                on_change=Setting.set_wpr,
                                                 width="100%",
                                             ),
                                             width="60%"
@@ -286,7 +286,8 @@ def settings() -> rx.Component:
                                                             height="24px",
                                                             width="24px",
                                                             background_color=f"var(--{Setting.color_name}-{Setting.raw_color[item.lower()]})",
-                                                            border_radius="4px"
+                                                            border_radius="4px",
+                                                            border= rx.cond(Setting.appearance=="dark", "1px dashed rgba(255, 255, 255, 0.5)", "1px dashed rgba(0, 0, 0, 0.5)"),
                                                         ),
                                                     ),
                                                     spacing="1"
@@ -301,7 +302,7 @@ def settings() -> rx.Component:
                                     ),
                                     padding="32px",
                                     width="100%",
-                                    border_radius=Dashboard.smoothness,
+                                    border_radius=Setting.smoothness,
                                     
                                     background_color = Setting.color["widgets"],
                                 ),
@@ -322,8 +323,8 @@ def settings() -> rx.Component:
                                                 rx.segmented_control.item("60s", value="60000"),
                                                 rx.segmented_control.item("90s", value="90000"),
                                                 rx.segmented_control.item("120s", value="120000"),
-                                                value= Dashboard.interval,
-                                                on_change=Dashboard.edit_interval,
+                                                value= Setting.interval,
+                                                on_change=Setting.set_interval,
                                             ),
                                             spacing="1"
                                         ),
@@ -331,7 +332,7 @@ def settings() -> rx.Component:
                                     height="100%",
                                     padding="32px",
                                     width="100%",
-                                    border_radius=Dashboard.smoothness,
+                                    border_radius=Setting.smoothness,
                                     background_color = Setting.color["widgets"],
                                 ),
                                 rx.box(
@@ -365,7 +366,7 @@ def settings() -> rx.Component:
                                     height="100%",
                                     padding="32px",
                                     width="100%",
-                                    border_radius=Dashboard.smoothness,
+                                    border_radius=Setting.smoothness,
                                     
                                     on_mouse_enter=System.update_server_status,
                                     background_color = Setting.color["widgets"],
@@ -421,14 +422,14 @@ def settings() -> rx.Component:
                                             width="50%",
                                             aspect_ratio=" 1/1",
                                             style={"background_color": Setting.color["widgets"]},
-                                            border_radius=Dashboard.smoothness,
+                                            border_radius=Setting.smoothness,
                                             border_width="1px",
                                             border_color=Setting.color["texts"]
                                         ),
                                     ),
                                     padding="32px",
                                     width="100%",
-                                    border_radius=Dashboard.smoothness,
+                                    border_radius=Setting.smoothness,
                                     
                                     background_color = Setting.color["widgets"],
                                 
@@ -447,7 +448,7 @@ def settings() -> rx.Component:
                 width=rx.cond(Setting.expanded, "87%", "100%"), 
                 height="100%", 
                 background_color = Setting.color["pages"], 
-                border_radius=Dashboard.smoothness
+                border_radius=Setting.smoothness
                 ),
             width="100%",
             height="100%",
@@ -506,7 +507,7 @@ def signin() -> rx.Component:
                     width="500px",
                     aspect_ratio="1/1",
                     background_color = Setting.color["widgets"],
-                    border_radius= Dashboard.smoothness
+                    border_radius= Setting.smoothness
                 ),
             width="100%",
             height="100%",
@@ -565,7 +566,7 @@ def signup() -> rx.Component:
                 width="500px",
                 aspect_ratio="1/1",
                 background_color = Setting.color["widgets"],
-                border_radius= Dashboard.smoothness
+                border_radius= Setting.smoothness
             ),
             width="100%",
             height="100%",
@@ -606,7 +607,7 @@ def security() -> rx.Component:
                 width="400px",
                 aspect_ratio="1/1",
                 background_color = Setting.color["widgets"],
-                border_radius= Dashboard.smoothness,
+                border_radius= Setting.smoothness,
             ),
             width="100%",
             height="100%",
@@ -665,7 +666,7 @@ def recovery() -> rx.Component:
                 width="500px",
                 aspect_ratio="1/1",
                 background_color = Setting.color["widgets"],
-                border_radius= Dashboard.smoothness
+                border_radius= Setting.smoothness
             ),
             width="100%",
             height="100%",
@@ -1535,7 +1536,7 @@ def account() -> rx.Component:
                                 rx.text(f"Username: {Auth.logged_username}")
                             ),
                             padding="32px",
-                            border_radius=Dashboard.smoothness,
+                            border_radius=Setting.smoothness,
                             background_color=Setting.color["widgets"],
                             width="100%",
                         ),
@@ -1563,7 +1564,7 @@ def account() -> rx.Component:
                                 ),
                             ),
                             padding="32px",
-                            border_radius=Dashboard.smoothness,
+                            border_radius=Setting.smoothness,
                             background_color=Setting.color["widgets"],
                             width="100%",
                         ),
@@ -1630,7 +1631,7 @@ def account() -> rx.Component:
                             height="100%",
                             padding="32px",
                             width="100%",
-                            border_radius=Dashboard.smoothness,
+                            border_radius=Setting.smoothness,
                             background_color = Setting.color["widgets"],
                         ),
                         rx.box(
@@ -1675,7 +1676,7 @@ def account() -> rx.Component:
                             height="100%",
                             padding="32px",
                             width="100%",
-                            border_radius=Dashboard.smoothness,
+                            border_radius=Setting.smoothness,
                             background_color = 'var(--ruby-3)',
                         ),
                         width="50%",

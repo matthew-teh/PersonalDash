@@ -178,6 +178,8 @@ class Auth(rx.State):
             })
 
             r.set(f"widgets:{username}", "[]")
+            r.set(f"setting:{username}", "[]")
+
             self.recovery_token = token
             return rx.redirect("/security")
         
@@ -206,6 +208,29 @@ class Auth(rx.State):
         else:
             yield rx.toast.warning("Username doesn't exist", position="top-center")
 
+    @rx.event
+    def upload_setting(self, settings): # FORMAT : [EXPANDED, SMOOTHNESS, WPR, INTERVAL, BASIC, COLOR_NAME, COLOR, RAW_COLOR]
+        if self.logged_username:
+            try:
+                r.set(f"setting:{self.logged_username}", json.dumps(settings))
+            except Exception as e:
+                print(e)
+
+    @rx.event
+    def download_setting(self):
+        if self.logged_username:
+            data = cast(str | None, r.get(f"setting:{self.logged_username}"))
+            if data is not None:
+                item = json.loads(data)
+                if not len(item) == 8:
+                    return [False, "8px", "4", "60000", True, "gray", {"texts": "var(--gray-12)", "buttons": "var(--gray-7)", "widgets": "var(--gray-2)", "pages": "var(--gray-1)"}, {"texts": 12, "buttons": 7, "widgets": 2, "pages": 1}]
+                try:
+                    return item
+                except Exception as e:
+                    print(e)
+            else:
+                print("data none")
+                return [False, "8px", "4", "60000", True, "gray", {"texts": "var(--gray-12)", "buttons": "var(--gray-7)", "widgets": "var(--gray-2)", "pages": "var(--gray-1)"}, {"texts": 12, "buttons": 7, "widgets": 2, "pages": 1}]
 
     @rx.event
     def upload_widgets(self, widgets):

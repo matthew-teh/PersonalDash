@@ -21,7 +21,7 @@ def sidebar_items(name: str, image: str, link: str, redirect: bool) -> rx.Compon
         transition="all 0.2s ease-in-out",
         width="100%",
         variant="ghost",
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
         height="32px",
         on_click= Dashboard.set_page(link, redirect),
         border = rx.cond(
@@ -49,7 +49,7 @@ def sidebar_items_functional(name: str, image: str, function) -> rx.Component:
         transition="opacity 0.2s ease-in-out",
         width="100%",
         variant="ghost",
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
         height="32px",
         on_click=function,
     )
@@ -109,7 +109,7 @@ def sidebar() -> rx.Component:
                     transition="opacity 0.2s ease-in-out",
                     width="100%",
                     variant="ghost",
-                    border_radius=Dashboard.smoothness,
+                    border_radius=Setting.smoothness,
                     height="32px",
                     justify=rx.cond(Setting.expanded, "start", "center"),
                 ),
@@ -133,7 +133,7 @@ def sidebar() -> rx.Component:
                     ),
                     height="100%",
                     width="100%",
-                    border_radius= Dashboard.smoothness,
+                    border_radius= Setting.smoothness,
                     background_color = Setting.color["widgets"],
                     cursor="none",
                     on_mouse_enter=Dashboard.sidebar_parking(True),
@@ -155,7 +155,7 @@ def sidebar() -> rx.Component:
         width=rx.cond(Setting.expanded, "13%", "2.5%"),
         height="100%",
         padding="8px",
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
         color=Setting.color["texts"],
         overflow="hidden",
         style={
@@ -179,7 +179,7 @@ def widget(name: str, type:str, image:str="", desc: str="", available: bool=Fals
                     src=f"{image}_{Setting.appearance}.svg",
                     width="260px",
                     height="260px",
-                    border_radius=Dashboard.smoothness,
+                    border_radius=Setting.smoothness,
                 ),
 
                 rx.text("Widget placeholder")
@@ -187,7 +187,7 @@ def widget(name: str, type:str, image:str="", desc: str="", available: bool=Fals
             rx.box(
                 rx.text(desc),
                 rx.flex(
-                    rx.button(rx.text("Add to dashboard", color=Setting.color["texts"]), border_radius=Dashboard.smoothness, width="100%", background_color=Setting.color["buttons"], on_click=Dashboard.add_widget(type)),
+                    rx.button(rx.text("Add to dashboard", color=Setting.color["texts"]), border_radius=Setting.smoothness, width="100%", background_color=Setting.color["buttons"], on_click=Dashboard.add_widget(type)),
                     width="100%",
                     opacity=rx.cond(is_active, 1, 0),   
                     transition="all 0.3s ease-in-out",
@@ -205,7 +205,7 @@ def widget(name: str, type:str, image:str="", desc: str="", available: bool=Fals
         ),
         on_mouse_enter=Dashboard.set_widget_store_name(type),
         on_mouse_leave=Dashboard.set_widget_store_name(value=""),
-        border_radius=Dashboard.smoothness,
+        border_radius=Setting.smoothness,
         color=Setting.color["texts"]
     )
 
@@ -245,7 +245,7 @@ def show_devices(device: list):
         rx.table.cell(device[3]),
         rx.table.cell(
             rx.dialog.root(
-                rx.dialog.trigger(rx.button("Logout", variant='ghost', border_radius=Dashboard.smoothness, border=f"1px solid {Setting.color["buttons"]}", on_click=Auth.clear)),
+                rx.dialog.trigger(rx.button("Logout", variant='ghost', border_radius=Setting.smoothness, border=f"1px solid {Setting.color["buttons"]}", on_click=Auth.clear)),
                 rx.dialog.content(
                     rx.vstack(
                         rx.hstack(

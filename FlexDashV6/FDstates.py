@@ -50,6 +50,10 @@ class Setting(rx.State):
     basic: bool = False
     expanded: bool = False
 
+    smoothness = "8px"
+    widget_per_row: str = "4"
+    interval = "60000"
+
     appearance: Literal['dark', 'inherit', 'light'] = "dark"
     theme = ["gray", "mauve", "sage", "olive", "sand", "tomato", "red", "ruby", "crimson", "pink", "plum", "purple", "violet",
         "iris", "indigo", "blue", "cyan", "teal", "jade", "green", "grass", "bronze", "gold", "brown", "orange", "amber", "yellow", "lime",
@@ -73,10 +77,12 @@ class Setting(rx.State):
     @rx.event
     def flip_expanded(self):
         self.expanded = not self.expanded
+        yield type(self).sync_up_cloud
 
     @rx.event
     def toggle_setting(self):
         self.basic = not self.basic
+        yield type(self).sync_up_cloud
 
     @rx.event
     def set_default_color(self):
@@ -86,7 +92,7 @@ class Setting(rx.State):
             "widgets" : 2,
             "pages" : 1,
         }
-        print(self.raw_color)
+        yield type(self).sync_up_cloud
     
     @rx.event
     def refresh_color_list(self):
@@ -96,14 +102,17 @@ class Setting(rx.State):
             "widgets" : f"var(--{self.color_name}-{self.raw_color["widgets"]})",
             "pages":    f"var(--{self.color_name}-{self.raw_color["pages"]})",\
         }
+        yield type(self).sync_up_cloud
 
     @rx.event
     def set_color(self, category: str, value: int):
         self.raw_color[category.lower()] = value
+        yield type(self).sync_up_cloud
 
     @rx.event
     def edit_appearance(self, value):
         self.appearance = value
+        yield type(self).sync_up_cloud
 
     @rx.event
     def edit_theme(self, value):
@@ -114,28 +123,39 @@ class Setting(rx.State):
             "widgets" : f"var(--{self.color_name}-{self.color["widgets"]})",
             "pages":    f"var(--{self.color_name}-{self.color["pages"]})",\
         }
+        yield type(self).sync_up_cloud
+
+    @rx.event
+    def set_smoothness(self, value):
+        self.smoothness = value
+        yield type(self).sync_up_cloud
+
+    @rx.event
+    def set_wpr(self, value):
+        self.widget_per_row = value
+        yield type(self).sync_up_cloud
+
+    @rx.event
+    def set_interval(self, value):
+        self.interval = value
+        yield type(self).sync_up_cloud
+
+    @rx.event
+    async def sync_up_cloud(self):
+        auth = await self.get_state(Auth)
+        data = [self.expanded, self.smoothness, self.widget_per_row, self.interval, self.basic, self.color_name, self.color, self.raw_color]
+        auth.upload_setting(data)
+
+    @rx.event
+    async def sync_down_cloud(self):
+        auth = await self.get_state(Auth)
+        value = auth.download_setting()
+        self.expanded, self.smoothness, self.widget_per_row, self.interval, self.basic, self.color_name, self.color, self.raw_color = auth.download_setting()
 
 class Dashboard(rx.State):
-    # ---- THEME START
-
-    smoothness = "8px"
-    @rx.event
-    def edit_smoothness(self, value):
-        self.smoothness = value
-
-    widget_per_row: str = "4"
-    @rx.event
-    def edit_wpr(self, value):
-        self.widget_per_row = value
-    
-    #---- CLOUD STATUS ( REDIS SERVER )
     sync_status = "Last sync 00:00:00 EST"
-    interval = "60000"
-    @rx.event
-    def edit_interval(self, value):
-        self.interval = value
-
     widgets: list[widgetData] = []
+
     @rx.event
     async def sync_up_cloud(self):
         auth = await self.get_state(Auth)
@@ -175,11 +195,13 @@ class Dashboard(rx.State):
 
     @rx.event
     async def init_page(self, redirect=True):
+        setting = await self.get_state(Setting)
         if redirect:
             auth = await self.get_state(Auth)
             if not auth.exist_acc: 
                 yield rx.redirect("/signin")
         self.page = self.router.url.path.lower()
+        yield type(setting).sync_down_cloud
     # ---- SIDEBAR ENDS
 
     # ---- WIDGETS MANAGEMENT START 
@@ -520,6 +542,7 @@ class Landing(rx.State):
     def init(self):
         self.on_page = self.router.url.path.lower()
         yield type(self).update_crypto()
+        
 
     # Landing - Try It.
     time = terracd_get_countdown(False).split("|")
