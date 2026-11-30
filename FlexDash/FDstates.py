@@ -352,12 +352,11 @@ class Dashboard(rx.State):
     def delete_all_widget(self):
         self.widgets = []
     
-    # ---- CRYPTO WIDGET V1 and V2
     widget_name: str = ""
     @rx.event
     def edit_widget_name(self, value: str, widget_id=""):
         self.widget_name = value
-
+        
         for widget in self.widgets:
             if widget["id"] == widget_id:
                 if widget["type"] == "weather_v1":
@@ -636,8 +635,9 @@ class Landing(rx.State):
     @rx.event
     def update_weather(self):
         name, data = weather_get_data(self.weather["name"])
+        print(f"Received {name, data}")
         if name:
             self.weather["data00"] = data
             print(self.weather["data00"])
         else:
-            yield rx.toast("Failed to update, city not found.")
+            yield rx.toast("Failed to update, city not fond.")

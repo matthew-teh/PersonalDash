@@ -3,7 +3,7 @@
 import sqlite3
 from rocksdict import Rdict, AccessType
 from collections import defaultdict
-'''
+
 db = Rdict("assets/databases/timezones.db")
 
 
@@ -15,9 +15,9 @@ with sqlite3.connect("assets/databases/timezones.sqlite3") as conn:
         db[row[0]] = row[1]
 
 
-db.close()''' # FOR timezones.sqlite3
+db.close()
 
-'''db = Rdict("assets/databases/worldcities.db")
+db = Rdict("assets/databases/worldcities.db")
 
 cities_grouped = defaultdict(list)
 
@@ -27,13 +27,14 @@ with sqlite3.connect("assets/databases/worldcities.sqlite3") as conn:
     cursor.execute("SELECT * FROM cities")
     
     for row in cursor:
-        db[f"{row[0]}/{row[1]}"] = {
+        db[f"{row[0]}/{row[3]}"] = {
             'lat' : row[1],
             'lng' : row[2],
         }
 
-    print(f"Done")''' # For worldcities.sqlite3
+    print(f"Done")
 
+db.close()
 tz_db = Rdict("assets/databases/timezones.db")
 cities_db = Rdict("assets/databases/worldcities.db")
 

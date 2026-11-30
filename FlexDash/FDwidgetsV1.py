@@ -127,7 +127,7 @@ def weather_widget(widget) -> rx.Component:
                 ),
                 
             ),
-            rx.button(rx.icon("refresh_cw", size=16), variant="ghost", on_click=Dashboard.update_widget(widget["id"])),
+            rx.button(rx.icon("refresh_cw", size=16), variant="ghost", on_click=lambda: Dashboard.update_widget(widget["id"])),
             rx.button(rx.icon("trash_2", size=16), variant="ghost", on_click=Dashboard.delete_widget(widget["id"])),
             width="100%",
             height="20%",

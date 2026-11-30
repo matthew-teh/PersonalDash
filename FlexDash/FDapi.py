@@ -1,4 +1,4 @@
-import requests, time, openmeteo_requests, sqlite3, csv, ntplib, requests_cache, os, typesense
+import requests, time, openmeteo_requests, sqlite3, csv, ntplib, requests_cache, os, typesense, ast
 from zoneinfo import ZoneInfo
 from contextlib import closing
 from pathlib import Path
@@ -22,6 +22,7 @@ ts = typesense.Client({
     }], # type:ignore
     "api_key" : 'xyz'
 }) 
+
 def crypto_get_price(symbol="BTCUSDT", window="1m"):
     URL = "https://api.binance.com/api/v3/klines"
     params = {
@@ -41,10 +42,8 @@ def crypto_get_price(symbol="BTCUSDT", window="1m"):
         raise ValueError
 
 
-weather_db = "assets/databases/worldcities.sqlite3"
 mapping_db = Path("assets/databases/weathercodes.csv")
 
-weather_conn = sqlite3.connect(weather_db)
 
 
 def _safe_client_del(self):
@@ -71,48 +70,31 @@ def _load_weather_mapping():
 
 
 def weather_get_name(name: str):
-    
-    cursor = weather_conn.cursor()
-    query = """
-        SELECT city, country, lat, lng 
-        FROM cities 
-        WHERE city LIKE ? 
-        ORDER BY 
-            CASE WHEN city = ? THEN 0 ELSE 1 END,
-            CASE WHEN city LIKE ? THEN 0 ELSE 1 END,
-            LENGTH(city) ASC
-        LIMIT 1
-    """
-    cursor.execute(query, (f"%{name}%", name, f"{name}%"))
-    item = cursor.fetchone()
-
-    if item is None:
+    if name == "":
         return ""
-
-    city_name, country_name, lat, lng = item
-    return str(city_name)
+    
+    para = {
+        "q" : name,
+        'query_by' : 'city',
+        "exact_match_string_fields": "city"
+    }
+    try:
+        result = ts.collections["worldcities"].documents.search(para)["hits"][-1]["document"]["city"]
+        return str(result.split('/')[0])
+    except:
+        return ''
 
 def weather_get_data(name: str):
-    start = time.perf_counter()
-
-    cursor = weather_conn.cursor()
-    query = """
-        SELECT city, country, lat, lng 
-        FROM cities 
-        WHERE city LIKE ? 
-        ORDER BY 
-            CASE WHEN city = ? THEN 0 ELSE 1 END,
-            CASE WHEN city LIKE ? THEN 0 ELSE 1 END,
-            LENGTH(city) ASC
-        LIMIT 1
-    """
-    cursor.execute(query, (f"%{name}%", name, f"{name}%"))
-    item = cursor.fetchone()
-
-    if item is None:
-        return "", [{}]
-
-    city_name, country_name, lat, lng = item
+    para  = {
+        'q': name,
+        'query_by': 'city'
+    }
+    try:
+        result = ast.literal_eval(str(ts.collections["worldcities"].documents.search(para)["hits"][0]["document"]["info"])) 
+        lat, lng = result["lat"], result["lng"]
+    except:
+        lat, lng = "", ""
+    
     url = "https://api.open-meteo.com/v1/forecast"
     params = {
         "latitude": lat,
@@ -143,7 +125,6 @@ def weather_get_data(name: str):
     }
     weather_info = mappings.get(int(wetcode), default)
 
-    print(f"{datetime.now().strftime("%H:%M:%S")} API: Weather done {(time.perf_counter() - start) * 1000:.2f}")
     result = [{
         "lat": response.Latitude(),
         "lng": response.Longitude(),
@@ -169,9 +150,8 @@ def worldclock_get_timezone(term: str = ""):
         'query_by' : 'timezone'
     }
     result = ts.collections["timezones"].documents.search(params)["hits"][0]["document"]["timezone"] # type:ignore
-
+    
     if result:
-        print(str(result))
         return str(result)
     else:
         return ""

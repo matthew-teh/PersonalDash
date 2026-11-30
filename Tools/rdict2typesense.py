@@ -6,7 +6,7 @@ import typesense
 load_dotenv()
 
 api = 'xyz'
-db = Rdict("assets/databases/timezones.db")
+db = Rdict("assets/databases/worldcities.db")
 
 client = typesense.Client({
     "nodes" : [{
@@ -20,38 +20,39 @@ client = typesense.Client({
 '''
 print("Connected.")
 try:
-    client.collections["timezones"].delete()
+    #client.collections["worldcities"].delete()
     client.collections.create({
-        "name" : "timezones",
+        "name" : "worldcities",
         "fields" : [
-            {"name" : "timezone", "type": "string"},
-            {"name" : "offset", "type" : "string"}
+            {"name" : "city", "type": "string"},
+            {"name" : "info", "type" : "string"}
         ],
-        "token_separators": ["/", "_"]
+        "token_separators": ["/"]
     })
 
-except:
-    print("ERR")
+except Exception as e:
+    raise Exception
 
 batch = []
+
 for key, value in db.items():
     doc = {
-        "timezone" : str(key),
-        "offset" : str(value)
+        "city" : str(key),
+        "info" : str(value)
     }
     batch.append(doc)
-
     if len(batch) >= 100:
-        client.collections["timezones"].documents.import_(batch, {"action": "upsert"})
-        batch = []'''
-#importings
+        client.collections["worldcities"].documents.import_(batch, {"action": "upsert"})
+        
+        batch = []
+#importings'''
 
 params = {
-    'q': 'Kuala',
-    'query_by' : 'timezone',
+    'q': 'Kuala L',
+    'query_by' : 'city',
 }
 
-results = client.collections["timezones"].documents.search(params) # type:ignore
+results = client.collections["worldcities"].documents.search(params) # type:ignore
 
 for hits in results["hits"]:
     print(hits["document"])
