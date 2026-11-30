@@ -216,8 +216,8 @@ class Dashboard(rx.State):
     # ---- WIDGETS MANAGEMENT START 
     
     widget_store_name: str = ""
-    widgets_store: list[widgetStore] = load_json("FlexDashV6/FDwidgetsV1.json")
-    widgets_storev2: list[widgetStore] = load_json("FlexDashV6/FDwidgetsV2.json")
+    widgets_store: list[widgetStore] = load_json("FlexDash/FDwidgetsV1.json")
+    widgets_storev2: list[widgetStore] = load_json("FlexDash/FDwidgetsV2.json")
     
     @rx.event
     def set_widget_store_name(self, value=""):

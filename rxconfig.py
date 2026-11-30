@@ -1,8 +1,8 @@
 import reflex as rx
-from FlexDashV6.FDstates import Setting
+from FlexDash.FDstates import Setting
 
 config = rx.Config(
-    app_name="FlexDashV6",
+    app_name="FlexDash",
     plugins=[
         rx.plugins.SitemapPlugin(),
         rx.plugins.TailwindV4Plugin(),

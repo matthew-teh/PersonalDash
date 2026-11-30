@@ -92,7 +92,7 @@ def sidebar() -> rx.Component:
                 rx.cond(
                     Setting.expanded,                
                     rx.vstack(
-                        rx.text("FlexDash V4", weight="bold", font_size="24px", white_space="nowrap"),
+                        rx.text("FlexDash V7", weight="bold", font_size="24px", white_space="nowrap"),
                         rx.text(Auth.logged_username, font_size="16px", opacity=0.5),
                         spacing="0",    
                         width="100%",

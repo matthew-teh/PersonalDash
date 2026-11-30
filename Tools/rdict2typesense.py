@@ -2,34 +2,37 @@
 
 from rocksdict import Rdict
 from dotenv import load_dotenv
-import typesense, osw
+import typesense
 load_dotenv()
 
-api = os.getenv("TYPESENSE_KEY")
+api = 'xyz'
 db = Rdict("assets/databases/timezones.db")
-print(api)
+
 client = typesense.Client({
     "nodes" : [{
         "host" : "localhost",
         "port" : "65517",
         "protocol" : "http"
-    }],
+    }], # type:ignore
     'api_key' : api
-})  #type: ignore
+}) # type:ignore
 
-
-'''print("Connected.")
+'''
+print("Connected.")
 try:
-    client.collections['timezones'].delete()
+    client.collections["timezones"].delete()
     client.collections.create({
         "name" : "timezones",
         "fields" : [
             {"name" : "timezone", "type": "string"},
             {"name" : "offset", "type" : "string"}
-        ]
+        ],
+        "token_separators": ["/", "_"]
     })
+
 except:
     print("ERR")
+
 batch = []
 for key, value in db.items():
     doc = {
@@ -40,15 +43,15 @@ for key, value in db.items():
 
     if len(batch) >= 100:
         client.collections["timezones"].documents.import_(batch, {"action": "upsert"})
-        print("Moved 100")'''
-#importings 
+        batch = []'''
+#importings
 
 params = {
-    'q': 'New York',
+    'q': 'Kuala',
     'query_by' : 'timezone',
 }
 
-results = client.collections["timezones"].documents.search(params)
+results = client.collections["timezones"].documents.search(params) # type:ignore
 
 for hits in results["hits"]:
     print(hits["document"])

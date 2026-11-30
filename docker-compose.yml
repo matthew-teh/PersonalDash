@@ -1,8 +1,10 @@
 services:
   dragonfly_db:
     image: docker.dragonflydb.io/dragonflydb/dragonfly
-    container_name: FlexDashV6Dragonfly
+    container_name: FlexDashDragonfly
     restart: unless-stopped
+    ports:
+      - "65515:6379"
     ulimits:
       memlock: -1
     volumes:
@@ -12,18 +14,22 @@ services:
 
   ntp:
     image: cturra/ntp:latest
-    container_name: FlexDashV6NTP
+    container_name: FlexDashNTP
     restart: unless-stopped
+    ports:
+      - "65516:123/udp"
     environment:
       - NTP_SERVERS=time.cloudflare.com, time.google.com
-
-  flexdash:
-    image: nuggetteh/flexdash:v6
-    container_name: FlexDashV6APP
-    ports:
-      - "65510:65510"
+        
+  typesense:
+    image: typesense/typesense:30.2
     restart: unless-stopped
+    ports:
+      - "65517:8108"
+    volumes:
+      - typesensedata:/data
+    command: '--data-dir /data --api-key=xyz --enable-cors'
     
-  
 volumes:
   dragonflydata: 
+  typesensedata:

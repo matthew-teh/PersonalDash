@@ -82,9 +82,9 @@ def widgets() -> rx.Component:
             sidebar(),
             rx.box(
                 rx.vstack(
-                    
+                    rx.text("FlexDash Widgets", weight="bold", font_size="64px", opacity=0.95),
                     rx.scroll_area(
-                        rx.text("FlexDash Widgets", weight="bold", font_size="64px", opacity=0.95),
+                        
                         rx.vstack(
                             rx.hstack(
                                 rx.separator(flex_grow="1"),

@@ -1,5 +1,5 @@
 [project]
-name = "FlexDashV6"
+name = "FlexDash"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.scripts]
-FlexDashV6 = "FlexDashV6:main"
+FlexDash = "FlexDash:main"
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]

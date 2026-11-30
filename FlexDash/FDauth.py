@@ -10,7 +10,6 @@ from .FDapi import worldclock_get_time
 ph = PasswordHasher()
 
 load_dotenv()
-
 if os.getenv("ENV") == 'DEV':
     r = redis.Redis(
         host= 'localhost',

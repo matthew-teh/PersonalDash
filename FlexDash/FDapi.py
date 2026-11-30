@@ -1,4 +1,4 @@
-import requests, time, openmeteo_requests, sqlite3, csv, ntplib, requests_cache, os
+import requests, time, openmeteo_requests, sqlite3, csv, ntplib, requests_cache, os, typesense
 from zoneinfo import ZoneInfo
 from contextlib import closing
 from pathlib import Path
@@ -14,6 +14,14 @@ session = requests_cache.CachedSession(
     expire_after=120,  # Cache time-to-live in seconds
 )
 
+ts = typesense.Client({
+    "nodes" : [{
+        "host" : "localhost" if ENV == "DEV" else "typesense",
+        "port" : "65517" if ENV == "DEV" else "8108",
+        "protocol" : "http"
+    }], # type:ignore
+    "api_key" : 'xyz'
+}) 
 def crypto_get_price(symbol="BTCUSDT", window="1m"):
     URL = "https://api.binance.com/api/v3/klines"
     params = {
@@ -156,29 +164,17 @@ def worldclock_get_timezone(term: str = ""):
     term = term.strip().replace(' ', '_') # Remove spaces " "
     if term == "":
         return ""
-    query = """
-    SELECT id
-    FROM timezones
-    WHERE id LIKE ?
-    ORDER BY
-        CASE WHEN id = ?    THEN 0 ELSE 1 END,
-        CASE WHEN id LIKE ? THEN 0 ELSE 1 END,
-        CASE WHEN id LIKE ? THEN 0 ELSE 1 END,
-        LENGTH(id) ASC
-    LIMIT 1
-    """
-    params = (f'%{term}%', term, f'{term}%', f'%/{term}')
-    DB_PATH = 'assets/databases/timezones.sqlite3'
-    with closing(sqlite3.connect(DB_PATH)) as conn:
-        cur = conn.cursor()
-        cur.execute(query, params)
-        result = cur.fetchone()
-        #print(result[0].replace('_', ' ')) # DEBUGGING USE
+    params = {
+        'q' : term,
+        'query_by' : 'timezone'
+    }
+    result = ts.collections["timezones"].documents.search(params)["hits"][0]["document"]["timezone"] # type:ignore
 
-        if result:
-            return str(result[0])
-        else:
-            return ""
+    if result:
+        print(str(result))
+        return str(result)
+    else:
+        return ""
         
 def worldclock_get_time(term: str = ""):
     timezone_id = worldclock_get_timezone(term)

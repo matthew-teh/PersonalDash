@@ -1,7 +1,7 @@
 services:
   dragonfly_db:
     image: docker.dragonflydb.io/dragonflydb/dragonfly
-    container_name: FlexDashV6Dragonfly
+    container_name: FlexDashDragonflyV6
     restart: unless-stopped
     ulimits:
       memlock: -1
@@ -12,20 +12,18 @@ services:
 
   ntp:
     image: cturra/ntp:latest
-    container_name: FlexDashV6NTP
+    container_name: FlexDashNTPV6
     restart: unless-stopped
     environment:
       - NTP_SERVERS=time.cloudflare.com, time.google.com
 
   flexdash:
     image: flexdash:latest
-    container_name: FlexDashV6APP
+    container_name: FlexDashAPPV6
     ports:
       - "65510:65510"
     restart: unless-stopped
-
-
-
     
+
 volumes:
   dragonflydata: 
