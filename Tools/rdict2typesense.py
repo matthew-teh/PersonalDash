@@ -2,7 +2,7 @@
 
 from rocksdict import Rdict
 from dotenv import load_dotenv
-import typesense, os
+import typesense, osw
 load_dotenv()
 
 api = os.getenv("TYPESENSE_KEY")

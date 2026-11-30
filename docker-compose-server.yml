@@ -17,20 +17,15 @@ services:
     environment:
       - NTP_SERVERS=time.cloudflare.com, time.google.com
 
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    container_name: FlexDashTunnelV5
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
-    depends_on:
-      - flexdash
-
   flexdash:
-    image: FlexDashV6:latest
+    image: flexdash:latest
     container_name: FlexDashV6APP
     ports:
       - "65510:65510"
     restart: unless-stopped
+
+
+
     
 volumes:
   dragonflydata: 

@@ -5,32 +5,25 @@ services:
     restart: unless-stopped
     ulimits:
       memlock: -1
-    ports:
-      - "65515:6379" 
     volumes:
       - dragonflydata:/data
     command: 
       - "--snapshot_cron=*/15 * * * *"
 
   ntp:
-    image: docker.io/cturra/ntp:latest
+    image: cturra/ntp:latest
     container_name: FlexDashV6NTP
     restart: unless-stopped
-    ports:
-      - "65516:123/udp"
     environment:
       - NTP_SERVERS=time.cloudflare.com, time.google.com
-      
-  typesense:
-    image: docker.io/typesense/typesense:30.2
-    container_name: FlexDashTypeSense
-    restart: unless-stopped
-    ports:
-      - "65517:8108"
-    volumes:
-      - typesensedata:/data
-    command: '--data-dir /data --api-key=${TYPESENSE_KEY} --enable-cors'
 
+  flexdash:
+    image: nuggetteh/flexdash:v6
+    container_name: FlexDashV6APP
+    ports:
+      - "65510:65510"
+    restart: unless-stopped
+    
+  
 volumes:
   dragonflydata: 
-  typesensedata:

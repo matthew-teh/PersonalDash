@@ -693,7 +693,7 @@ def landing() -> rx.Component:
                 spacing="1"
             ),
             rx.spacer(),
-            rx.link(rx.icon("arrow_up_right", size=36, opacity=1, _hover={"opacity": 0.8}, href=link, is_external=True)),
+            rx.link(rx.icon("arrow_up_right", size=36, opacity=1, _hover={"opacity": 0.8}), href=link, is_external=True),
             align="center",
             padding="12px",
             border_radius="8px",
@@ -1078,7 +1078,7 @@ def landing() -> rx.Component:
                                                 rx.vstack(
                                                     rx.hstack(
                                                         rx.vstack(circle_progress(Landing.time[0].to(float)/6, 125, Landing.time[0]), rx.text("Days"), align="center", spacing="0"), #type:ignore
-                                                        rx.vstack(circle_progress(Landing.time[0].to(float)/24, 125, Landing.time[1]), rx.text("Hours"), align="center", spacing="0"), #type:ignore
+                                                        rx.vstack(circle_progress(Landing.time[1].to(float)/24, 125, Landing.time[1]), rx.text("Hours"), align="center", spacing="0"), #type:ignore
                                                         width="100%",
                                                     ),
                                                     rx.hstack(

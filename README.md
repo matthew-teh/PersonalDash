@@ -12,7 +12,7 @@ A website built with **Python Reflex**, includes daily needed widget. ( Formerly
 - **Checklist** - A widget allows you to add tasks, mark as done, delete
 
 ## Versions
-- FlexDash V6 , Under Developement
+- FlexDash V6 , Released [Website Link]()
 - FlexDash V5 , Released
 - FlexDash V4 , Released
 - FlexDash V3 , Released
