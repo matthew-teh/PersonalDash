@@ -3,7 +3,7 @@ import reflex as rx
 from .FDstates import *
 from . import FDcomponents
 
-def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT WRONG.
+def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT WRONG. DELAYED V7
     return rx.box(
         rx.vstack(
             rx.vstack(

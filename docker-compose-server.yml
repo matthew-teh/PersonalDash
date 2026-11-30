@@ -8,7 +8,7 @@ services:
     volumes:
       - dragonflydata:/data
     command: 
-      - "--snapshot_cron=*/5 * * * *"
+      - "--snapshot_cron=*/15 * * * *"
 
   ntp:
     image: cturra/ntp:latest

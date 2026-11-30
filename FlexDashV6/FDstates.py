@@ -68,10 +68,10 @@ class Setting(rx.State):
     }
 
     color = {
-        "texts" :   f"var(--{color_name}-{raw_color["texts"]})",
-        "buttons" : f"var(--{color_name}-{raw_color["buttons"]})",
-        "widgets" : f"var(--{color_name}-{raw_color["widgets"]})",
-        "pages":    f"var(--{color_name}-{raw_color["pages"]})",
+        "texts" :   f"var(--gray-12)",
+        "buttons" : f"var(--gray-7)",
+        "widgets" : f"var(--gray-2)",
+        "pages":    f"var(--gray-1)",
     }
 
     @rx.event
@@ -117,12 +117,15 @@ class Setting(rx.State):
     @rx.event
     def edit_theme(self, value):
         self.color_name = value
+        print(self.color)
         self.color = {
-            "texts" :   f"var(--{self.color_name}-{self.color["texts"]})",
-            "buttons" : f"var(--{self.color_name}-{self.color["buttons"]})",
-            "widgets" : f"var(--{self.color_name}-{self.color["widgets"]})",
-            "pages":    f"var(--{self.color_name}-{self.color["pages"]})",\
+            "texts" :   f"var(--{self.color_name}-{self.color["texts"].split("-")[3]}",
+            "buttons" : f"var(--{self.color_name}-{self.color["buttons"].split("-")[3]}",
+            "widgets" : f"var(--{self.color_name}-{self.color["widgets"].split("-")[3]}",
+            "pages":    f"var(--{self.color_name}-{self.color["pages"].split("-")[3]}",\
         }
+        print(self.color)
+        
         yield type(self).sync_up_cloud
 
     @rx.event
@@ -150,7 +153,8 @@ class Setting(rx.State):
     async def sync_down_cloud(self):
         auth = await self.get_state(Auth)
         value = auth.download_setting()
-        self.expanded, self.smoothness, self.widget_per_row, self.interval, self.basic, self.color_name, self.color, self.raw_color = auth.download_setting()
+        if auth.logged_username:
+            self.expanded, self.smoothness, self.widget_per_row, self.interval, self.basic, self.color_name, self.color, self.raw_color = auth.download_setting()
 
 class Dashboard(rx.State):
     sync_status = "Last sync 00:00:00 EST"
@@ -178,6 +182,11 @@ class Dashboard(rx.State):
             print(e)
 
     # ---- SIDEBAR START
+    hovering = False
+    @rx.event
+    def flip_hover(self):
+        self.hovering = not self.hovering
+
     page: str = "home"
     parking: bool = False
     @rx.event
@@ -239,6 +248,13 @@ class Dashboard(rx.State):
                 yield type(self).sync_up_cloud
         yield
 
+    @rx.event
+    def add_widget_from_link(self):
+        name = self.router.url.query_parameters.get("name", "")
+        print(f"Widget name: {name}")
+        yield rx.redirect("/home")
+
+        print("Can still do")
     # ---- All widget management.
     @rx.event
     def update_widget(self, widget_id, widget_type=""):

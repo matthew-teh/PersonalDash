@@ -1,9 +1,14 @@
 import reflex as rx
 from . import FDpages
 
+style = {
+    "font_family" : "Inter"
+}
+
 app = rx.App(
+    style=style, # type: ignore
     stylesheets=[
-        '/styles.css',
-        'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet',
+        "https://fonts.googleapis.com/css2?family=Inter:ital,opsz@0,14..32;1,14..32&display=swap"
     ]
 )
+

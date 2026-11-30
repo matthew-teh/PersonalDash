@@ -192,7 +192,7 @@ def settings() -> rx.Component:
                                                             width="20px",
                                                             height="20px", 
                                                             border_radius=rx.cond(
-                                                                Setting.color["name"] == item,
+                                                                Setting.color_name == item,
                                                                 "10px", "4px"
                                                             ),
                                                             background_color=f"var(--{item}-9)",
@@ -874,7 +874,7 @@ def landing() -> rx.Component:
                                                                     width="100%",
                                                                     opacity=1,
                                                                     _hover={"opacity": 0.8},
-                                                                    on_click=rx.toast("This Feature Is Coming Soon"), # TODO : Make 
+                                                                    on_click=rx.redirect(f"/add_widget?name={item.designed_type}")
                                                                 ),
                                                                 height="100%",
                                                                 justify="between",
@@ -1035,7 +1035,7 @@ def landing() -> rx.Component:
                                     spacing="1",
                                     height="80%",
                                 ),
-                                rx.spacer(), # TODO : Advanced setting. 
+                                rx.spacer(),
                                 rx.vstack(
                                     rx.hstack(
                                         rx.box(
@@ -1128,7 +1128,7 @@ def landing() -> rx.Component:
                                                     rx.hover_card.content(
                                                         rx.vstack(
                                                             rx.hstack(
-                                                                rx.heading("Edit Widget", size="3"), # TODO SWAP V2 V1
+                                                                rx.heading("Edit Widget", size="3"), 
                                                                 rx.button(rx.icon("check"), variant="ghost", on_click=Landing.set_weather),
                                                                 width="100%",
                                                                 justify="between",
@@ -1490,7 +1490,7 @@ def landing() -> rx.Component:
                                     header = "Are mobile devices supported?",
                                     content = "Not yet, we have planned this at FlexDash V7",
                                 ),
-                                
+                                # TODO UPDATE CACHES ( SQLITE3 TO DRAGONFLYDB )
                                 collapsible=True,
                                 width="100%",
                                 type="multiple",
@@ -1705,3 +1705,11 @@ def account() -> rx.Component:
         color=Setting.color["texts"]
     )
 
+
+@rx.page("/add_widget", title="FlexDash | Add Widget", on_load=Dashboard.add_widget_from_link)
+def add_widget() -> rx.Component:
+    return rx.vstack(
+        rx.text("Redirecting to Dashboard shortly."),
+        width="100vw",
+        height="100vh",
+    )

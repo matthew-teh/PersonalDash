@@ -73,7 +73,17 @@ def sidebar() -> rx.Component:
         rx.vstack(
             rx.hstack(
                 rx.image(
-                    src=f"/logo_{Setting.appearance}.svg", 
+                    src= rx.cond(
+                        Dashboard.hovering,
+                        rx.cond(
+                            Setting.expanded,
+                            f"/lucide_icons/panel_left_close_{Setting.appearance}.svg",
+                            f"/lucide_icons/panel_left_open_{Setting.appearance}.svg",
+                        ),
+                        "/logo_dark.svg", 
+                    ),
+                    on_mouse_enter=Dashboard.flip_hover,
+                    on_mouse_leave=Dashboard.flip_hover,
                     border_radius="4px", 
                     width=rx.cond(Setting.expanded, "19%", "48px"),
                     height="auto",
@@ -419,7 +429,7 @@ def landing_footer() -> rx.Component:
                         on_click= rx.redirect("https://github.com/matthew-teh/PersonalDash", is_external=True),
                         hover="none",
                         cursor="pointer",
-                    ),# todo: make attribution
+                    ),
                     align="center",
                     opacity=0.8,
                     _hover={"opacity": 1}

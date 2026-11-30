@@ -10,7 +10,7 @@ services:
     volumes:
       - dragonflydata:/data
     command: 
-      - "--snapshot_cron=*/5 * * * *"
+      - "--snapshot_cron=*/15 * * * *"
 
   ntp:
     image: docker.io/cturra/ntp:latest
@@ -20,6 +20,17 @@ services:
       - "65516:123/udp"
     environment:
       - NTP_SERVERS=time.cloudflare.com, time.google.com
+      
+  typesense:
+    image: docker.io/typesense/typesense:30.2
+    container_name: FlexDashTypeSense
+    restart: unless-stopped
+    ports:
+      - "65517:8108"
+    volumes:
+      - typesensedata:/data
+    command: '--data-dir /data --api-key=${TYPESENSE_KEY} --enable-cors'
 
 volumes:
   dragonflydata: 
+  typesensedata:
