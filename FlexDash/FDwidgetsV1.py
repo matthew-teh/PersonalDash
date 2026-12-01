@@ -95,7 +95,7 @@ def weather_widget(widget) -> rx.Component:
     return rx.box(
         rx.hstack(
             rx.image(
-                src=f"/{widget["data00"][0]["useimg"]}",
+                src=widget["data00"][0]["useimg"],
                 alt=widget["data00"][0]["useimg"],
                 height= "42px",
             ),

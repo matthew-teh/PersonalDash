@@ -249,12 +249,14 @@ class Dashboard(rx.State):
         yield
 
     @rx.event
-    def add_widget_from_link(self):
+    async def add_widget_from_link(self):
         name = self.router.url.query_parameters.get("name", "")
         print(f"Widget name: {name}")
         yield rx.redirect("/home")
-
-        print("Can still do")
+        auth = await self.get_state(Auth)
+        if auth.logged_username:
+            yield type(self).add_widget(name)
+        
     # ---- All widget management.
     @rx.event
     def update_widget(self, widget_id, widget_type=""):

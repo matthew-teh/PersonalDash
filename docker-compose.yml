@@ -1,7 +1,8 @@
+name: FlexDash_DEV
 services:
   dragonfly_db:
     image: docker.dragonflydb.io/dragonflydb/dragonfly
-    container_name: FlexDashDragonfly
+    container_name: FlexDash_Dragonfly
     restart: unless-stopped
     ports:
       - "65515:6379"
@@ -14,7 +15,7 @@ services:
 
   ntp:
     image: cturra/ntp:latest
-    container_name: FlexDashNTP
+    container_name: FlexDash_NTP
     restart: unless-stopped
     ports:
       - "65516:123/udp"
@@ -23,13 +24,18 @@ services:
         
   typesense:
     image: typesense/typesense:30.2
+    container_name: FlexDash_Typesense
     restart: unless-stopped
     ports:
       - "65517:8108"
     volumes:
       - typesensedata:/data
     command: '--data-dir /data --api-key=xyz --enable-cors'
-    
+
 volumes:
   dragonflydata: 
   typesensedata:
+
+networks:
+  default:
+    name: FlexDash_Net

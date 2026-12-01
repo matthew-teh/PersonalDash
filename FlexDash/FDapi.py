@@ -54,20 +54,6 @@ def _safe_client_del(self):
 
 openmeteo_requests.Client.__del__ = _safe_client_del
 
-def _load_weather_mapping():
-    weather_mapping = {}
-    if mapping_db.exists():
-        with open(mapping_db, mode="r", encoding="utf-8") as file:
-            reader = csv.DictReader(file)
-            for row in reader:
-                code = int(row["wetcode"])
-                weather_mapping[code] = {
-                    "description": row["description"],
-                    "image": f"weather_icons/{row['image']}",
-                }
-    return weather_mapping
-
-
 
 def weather_get_name(name: str):
     if name == "":
@@ -79,7 +65,7 @@ def weather_get_name(name: str):
         "exact_match_string_fields": "city"
     }
     try:
-        result = ts.collections["worldcities"].documents.search(para)["hits"][-1]["document"]["city"]
+        result = str(ts.collections["worldcities"].documents.search(para)["hits"][-1]["document"]["city"]) #type: ignore
         return str(result.split('/')[0])
     except:
         return ''
@@ -88,9 +74,9 @@ def weather_get_data(name: str):
     para  = {
         'q': name,
         'query_by': 'city'
-    }
+    } #t
     try:
-        result = ast.literal_eval(str(ts.collections["worldcities"].documents.search(para)["hits"][0]["document"]["info"])) 
+        result = ast.literal_eval(str(ts.collections["worldcities"].documents.search(para)["hits"][0]["document"]["info"])) #type: ignore
         lat, lng = result["lat"], result["lng"]
     except:
         lat, lng = "", ""
@@ -118,13 +104,20 @@ def weather_get_data(name: str):
 
     wetcode = current.Variables(2).Value() #type:ignore
 
-    mappings = _load_weather_mapping()
-    default = {
-        "description": "Unknown",
-        "image": "weather_icons/default.svg",
-    }
-    weather_info = mappings.get(int(wetcode), default)
 
+    para = {
+        'q': str(int(wetcode)),
+        'query_by' : 'code'
+    }
+    x = str(ts.collections["weathercodes"].documents.search(para)["hits"][-1]["document"]["info"]) #type:ignore
+    desc, image = x.split("|")
+    print(desc, image)
+    
+    weather_info = {
+        "description" : desc,
+        "image" : image
+    }
+    print(f"/weather_icons/{weather_info["image"]}")
     result = [{
         "lat": response.Latitude(),
         "lng": response.Longitude(),
@@ -134,7 +127,7 @@ def weather_get_data(name: str):
         "temp": round(current.Variables(3).Value()), #type:ignore
         "windspd": round(current.Variables(4).Value()), #type:ignore
         "feeltemp": round(current.Variables(5).Value()), #type:ignore
-        "useimg": weather_info["image"],
+        "useimg": f"/weather_icons/{weather_info["image"]}",
         "cloudcvr" : round(current.Variables(6).Value()), #type:ignore
     }]
     
@@ -147,10 +140,12 @@ def worldclock_get_timezone(term: str = ""):
         return ""
     params = {
         'q' : term,
-        'query_by' : 'timezone'
+        'query_by' : 'city'
     }
-    result = ts.collections["timezones"].documents.search(params)["hits"][0]["document"]["timezone"] # type:ignore
-    
+    try:
+        result = ts.collections["timezones"].documents.search(params)["hits"][-1]["document"]["city"] # type:ignore
+    except:
+        return ""
     if result:
         return str(result)
     else:

@@ -289,7 +289,6 @@ def circle_progress(progress, size, label) -> rx.Component:
     circumference = 251.2
     progress_val = progress
     stroke_dashoffset = circumference - (progress_val * circumference)
-    swid = max(2, size * 0.03)
     return rx.el.svg(
         rx.el.circle(
             cx="50",
@@ -297,7 +296,7 @@ def circle_progress(progress, size, label) -> rx.Component:
             r="40",
             fill="none",
             stroke=Setting.color["pages"],
-            stroke_width=swid,
+            stroke_width=3,
         ),
         rx.el.circle(
             cx="50",
@@ -305,7 +304,7 @@ def circle_progress(progress, size, label) -> rx.Component:
             r="40",
             fill="none",
             stroke=Setting.color["texts"],
-            stroke_width=swid,
+            stroke_width=3,
             stroke_dasharray=str(circumference),
             stroke_dashoffset=stroke_dashoffset,
             stroke_linecap="round",
@@ -327,8 +326,9 @@ def circle_progress(progress, size, label) -> rx.Component:
             opacity=0.8
         ),
         view_box="0 0 100 100",
-        width=f"{size}px",
-        height=f"{size}px",
+        width=f"7.5cqw",
+        height=f"7.5cqw",
+        overflow="hidden"
     )
 
 

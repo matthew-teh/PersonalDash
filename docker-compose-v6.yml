@@ -1,3 +1,5 @@
+name: FlexDash_V6
+
 services:
   dragonfly_db:
     image: docker.dragonflydb.io/dragonflydb/dragonfly
@@ -23,7 +25,10 @@ services:
     ports:
       - "65510:65510"
     restart: unless-stopped
-    
 
 volumes:
   dragonflydata: 
+
+networks:
+  default:
+    name: FlexDashV6_Net

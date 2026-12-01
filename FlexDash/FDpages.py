@@ -981,7 +981,7 @@ def landing() -> rx.Component:
                                                                     width="100%",
                                                                     opacity=1,
                                                                     _hover={"opacity": 0.8},
-                                                                    on_click=rx.toast("This Feature Is Coming Soon"), # TODO : Make 
+                                                                    on_click=rx.redirect(f"/add_widget?name={item.designed_type}")
                                                                 ),
                                                                 height="100%",
                                                                 justify="between",
@@ -1267,7 +1267,7 @@ def landing() -> rx.Component:
                                                     rx.hstack(
                                                         rx.heading(
                                                             f"${Landing.crypto["data00"][-1]["price"]}",
-                                                            font_size="36px", # TODO FONT TYPES,
+                                                            font_size="36px", 
                                                             color=rx.cond(Landing.crypto["data00"][-1]["price"] >= Landing.crypto["data00"][0]["price"], "#40F698", "#F64740"),
                                                         ),
                                                         rx.image(src=rx.cond(Landing.crypto["data03"] > 0, "/matthew_icons/arrow_up.svg", "/matthew_icons/arrow_down.svg"), height="42px", width="auto"),
