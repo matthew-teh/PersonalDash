@@ -1,7 +1,7 @@
-import requests, time, openmeteo_requests, sqlite3, csv, ntplib, requests_cache, os, typesense, ast
+import requests, ntplib
+import os, typesense, ast, redis, json
+from typing import cast
 from zoneinfo import ZoneInfo
-from contextlib import closing
-from pathlib import Path
 from datetime import datetime, timezone, timedelta, UTC
 from pytz import timezone
 from dotenv import load_dotenv
@@ -9,10 +9,6 @@ from dotenv import load_dotenv
 load_dotenv()
 ENV = os.getenv("ENV")
 
-session = requests_cache.CachedSession(
-    'binance_cache',  # Name of the local cache file/storage
-    expire_after=120,  # Cache time-to-live in seconds
-)
 
 ts = typesense.Client({
     "nodes" : [{
@@ -22,43 +18,47 @@ ts = typesense.Client({
     }], # type:ignore
     "api_key" : 'xyz'
 }) 
+r = redis.Redis(
+    host='localhost' if ENV == 'DEV' else 'dragonfly_db',
+    port=65515 if ENV == 'DEV' else 6379,
+    decode_responses= True,
+    db=1
+)
+
+ntp = ntplib.NTPClient()
+
 
 def crypto_get_price(symbol="BTCUSDT", window="1m"):
     URL = "https://api.binance.com/api/v3/klines"
+    sym = symbol.upper()
     params = {
-        "symbol": symbol.upper(),
+        "symbol": sym,
         "interval": window,
         "limit": 24 
     }
-    
+
     try:
-        response = session.get(URL, params=params, timeout=3)
-        response.raise_for_status()
-        candles = response.json()
-        return [{"price": str(round(float(c[4]),2))} for c in candles]
-    
-    except requests.RequestException as e:
-        print(f"Error fetching data: {e}")
-        raise ValueError
-
-
-mapping_db = Path("assets/databases/weathercodes.csv")
-
-
-
-def _safe_client_del(self):
-    try:
-        self.close()
-    except Exception:
-        pass
-
-openmeteo_requests.Client.__del__ = _safe_client_del
-
+        if r.exists(f"crypto:{sym}"):
+            return json.loads(cast(str, r.hget(f"crypto:{sym}", "data")))
+        else:
+            response = requests.get(URL, params=params, timeout=3)
+            response.raise_for_status()
+            candles = response.json()
+            print("Crypto: Served by Cache")
+            r.hset(f"crypto:{sym}", mapping={
+                "data" : json.dumps([{"price": str(round(float(c[4]),2))} for c in candles])
+            })
+            r.expire(f"crypto:{sym}", 300)
+            print("Crypto: Served by Binance")
+            return [{"price": str(round(float(c[4]),2))} for c in candles]
+    except Exception as e:
+        print(e)
+        return [{}]
+        
 
 def weather_get_name(name: str):
     if name == "":
         return ""
-    
     para = {
         "q" : name,
         'query_by' : 'city',
@@ -71,16 +71,19 @@ def weather_get_name(name: str):
         return ''
 
 def weather_get_data(name: str):
+    if name == "":
+        return "", [{}]
+    
     para  = {
         'q': name,
         'query_by': 'city'
-    } #t
+    } 
     try:
         result = ast.literal_eval(str(ts.collections["worldcities"].documents.search(para)["hits"][0]["document"]["info"])) #type: ignore
         lat, lng = result["lat"], result["lng"]
     except:
         lat, lng = "", ""
-    
+
     url = "https://api.open-meteo.com/v1/forecast"
     params = {
         "latitude": lat,
@@ -96,39 +99,40 @@ def weather_get_data(name: str):
         ],
         "timezone": "auto",
     }
-    openmeteo = openmeteo_requests.Client()
-    response = openmeteo.weather_api(url, params=params)[0]
-    current = response.Current()
-    assert current is not None
-    assert current.Variables is not None
 
-    wetcode = current.Variables(2).Value() #type:ignore
+    try:
+        if r.exists(f"weather:{name}"):
+            response = json.loads(cast(str, r.hget(f"weather:{name}", "data")))
+        else:    
+            response = requests.get(url, params=params).json()
+            r.hset(f"weather:{name}", mapping = {
+                "data" : json.dumps(response)
+            })
+            r.expire(f"weather:{name}", 21600)
+    except Exception as e:
+        print(e)
+        response = {}
 
-
+    current = response["current"]
+    wetcode = current["weather_code"] #type:ignore
     para = {
         'q': str(int(wetcode)),
         'query_by' : 'code'
     }
     x = str(ts.collections["weathercodes"].documents.search(para)["hits"][-1]["document"]["info"]) #type:ignore
     desc, image = x.split("|")
-    print(desc, image)
     
-    weather_info = {
-        "description" : desc,
-        "image" : image
-    }
-    print(f"/weather_icons/{weather_info["image"]}")
     result = [{
-        "lat": response.Latitude(),
-        "lng": response.Longitude(),
-        "relative_humid": round(current.Variables(0).Value()), #type:ignore
-        "precip": current.Variables(1).Value(), #type:ignore
-        "wetcode": weather_info["description"], 
-        "temp": round(current.Variables(3).Value()), #type:ignore
-        "windspd": round(current.Variables(4).Value()), #type:ignore
-        "feeltemp": round(current.Variables(5).Value()), #type:ignore
-        "useimg": f"/weather_icons/{weather_info["image"]}",
-        "cloudcvr" : round(current.Variables(6).Value()), #type:ignore
+        "lat": response["latitude"],
+        "lng": response["longitude"],
+        "relative_humid": current["relative_humidity_2m"], 
+        "precip": current["precipitation"],
+        "wetcode": desc, 
+        "temp": round(current["temperature_2m"]), 
+        "windspd": current["wind_speed_10m"], 
+        "feeltemp": round(current["apparent_temperature"]), 
+        "useimg": f"/weather_icons/{image}",
+        "cloudcvr" : current["cloud_cover"],
     }]
     
     return name, result
@@ -155,14 +159,13 @@ def worldclock_get_time(term: str = ""):
     timezone_id = worldclock_get_timezone(term)
     if timezone_id == "":
         return [{}]
-    
 
-    client = ntplib.NTPClient()
-
-    if ENV == "DEV":
-        response = client.request('localhost', port="65516", version=3, timeout=1)
-    else: 
-        response = client.request('ntp', port="123", version=3, timeout=1) 
+    response = ntp.request(
+        host='localhost' if ENV == "DEV" else "ntp",
+        port='65516' if ENV == "DEV" else '123',
+        version=3,
+        timeout=1
+    ) # TODO STATUS PAG
 
     dt_utc = datetime.fromtimestamp(response.tx_time, tz=UTC)
     zoneinfo = ZoneInfo(timezone_id)

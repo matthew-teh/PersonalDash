@@ -10,19 +10,14 @@ from .FDapi import worldclock_get_time
 ph = PasswordHasher()
 
 load_dotenv()
-if os.getenv("ENV") == 'DEV':
-    r = redis.Redis(
-        host= 'localhost',
-        port= 65515,
-        decode_responses= True
-    )
 
-else:
-    r = redis.Redis(
-        host='dragonfly_db',
-        port=6379,
-        decode_responses=True
-    )
+ENV = os.getenv("ENV")
+r = redis.Redis(
+    host='localhost' if ENV == 'DEV' else 'dragonfly_db',
+    port=65515 if ENV == 'DEV' else 6379,
+    decode_responses= True,
+    db=0
+)
 
 class Auth(rx.State):
     logged_username: str = rx.Cookie(secure=True, same_site="lax")

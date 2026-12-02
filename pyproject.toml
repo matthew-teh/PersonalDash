@@ -16,7 +16,7 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "pytz>=2026.6",
     "redis>=7.4.1",
-    "reflex==0.10.0",
+    "reflex==0.9.13",
     "reflex-motion>=0.0.1",
     "requests>=2.34.2",
     "requests-cache>=1.3.3",

@@ -1,9 +1,5 @@
 import reflex as rx
-import uuid 
-import json
-import copy
-import psutil
-import asyncio
+import uuid, json, copy, psutil, asyncio, time
 from typing import TypedDict, Literal
 
 from .FDauth import Auth
@@ -156,10 +152,12 @@ class Setting(rx.State):
         if auth.logged_username:
             self.expanded, self.smoothness, self.widget_per_row, self.interval, self.basic, self.color_name, self.color, self.raw_color = auth.download_setting()
 
-class Dashboard(rx.State):
+class Dashboard(rx.State): # Handle sidebar and widgets adding, removing.
     sync_status = "Last sync 00:00:00 EST"
     widgets: list[widgetData] = []
+    old: int = 0
 
+        
     @rx.event
     async def sync_up_cloud(self):
         auth = await self.get_state(Auth)
@@ -189,9 +187,12 @@ class Dashboard(rx.State):
 
     page: str = "home"
     parking: bool = False
+
     @rx.event
     def sidebar_parking(self, active: bool):
         self.parking = active
+        
+
     @rx.event
     def set_page(self, value: str, redirect: bool):
         if redirect:
@@ -224,7 +225,7 @@ class Dashboard(rx.State):
         self.widget_store_name = value
 
     @rx.event
-    def add_widget(self, name):
+    async def add_widget(self, name):
         for widget in self.widgets_store + self.widgets_storev2:
             if name == widget["designed_type"]:
                 if widget["available"]:
@@ -240,13 +241,16 @@ class Dashboard(rx.State):
                         "data02": new_widget["designed_data02"],
                         "data03": new_widget["designed_data03"],
                     })
-                    yield type(self).update_widget(widget_id)
+                    if "v1" in new_widget["designed_type"]:
+                        v1 = await self.get_state(WidgetsV1)
+                    if "v2" in new_widget["designed_type"]:
+                        v2 = await self.get_state(WidgetsV2)
+                    yield type(self).sync_up_cloud
                     yield rx.toast.success(f"New widget added: {name}")
 
                 else:
                     yield rx.toast.warning(f"This widget is currently disabled.")
-                yield type(self).sync_up_cloud
-        yield
+        yield type(self).sync_up_cloud
 
     @rx.event
     async def add_widget_from_link(self):
@@ -256,95 +260,10 @@ class Dashboard(rx.State):
         auth = await self.get_state(Auth)
         if auth.logged_username:
             yield type(self).add_widget(name)
-        
-    # ---- All widget management.
-    @rx.event
-    def update_widget(self, widget_id, widget_type=""):
-
-        for widget in self.widgets:
-
-            if widget_type:
-                if widget.get("type").lower() != widget_type.lower():
-                    continue
-            else:
-                if widget.get("id") != widget_id:
-                    continue
-            
-            if widget["type"].lower() == "crypto_v1":
-                widget["data00"] = crypto_get_price(
-                    symbol=widget["name"],
-                    window=widget["data01"]
-                )
-                yield type(self).crypto_percentage(widget_id)
-
-            elif widget["type"].lower() == "crypto_v2":
-                widget["data00"] = crypto_get_price(
-                    symbol=widget["data01"],
-                    window=widget["data02"]
-                )
-                yield type(self).crypto_percentage(widget_id)
-
-            elif widget["type"].lower() == "weather_v1":
-                name, data = weather_get_data(widget["name"])
-                if name:
-                    widget["data00"] = data
-                else:
-                    yield rx.toast("Failed to update, city not found.")
-
-            elif widget["type"].lower() == "worldclock_v1":
-                name = widget["data00"][0]["timezone"].replace(", ", "/").replace(" ", "_")
-                widget["data00"] = worldclock_get_time(name)
-
-            elif widget["type"].lower() == "pomodoro_v1":
-                if widget["data00"][0]["started"].lower() == "true":
-                    sec = round(float(widget["data00"][0]["sec_left"])) - 1
-                    widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["sec_left"]) - 1)
-                    if sec == 0: 
-                        widget["data00"][0]["timing"] ="00:00"
-                        intervals = int(widget["data00"][0]["intervals"])
-                        mode = widget["data00"][0]["mode"]
-                        if mode == "pomodoro":
-                            if intervals >= 4:
-                                widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["long"])*60)
-                                widget["data00"][0]["mode"] = "long"
-                            else:
-                                widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["short"])*60)
-                                widget["data00"][0]["intervals"] = str(intervals +1)
-                                widget["data00"][0]["mode"] = "short"
-                        elif mode == "short":
-                            widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["pomodoro"])*60)
-                            widget["data00"][0]["mode"] = "pomodoro"
-
-                        elif mode == "long":
-                            widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["pomodoro"])*60)
-                            widget["data00"][0]["intervals"] = "1"
-                            widget["data00"][0]["mode"] = "pomodoro"
-                    else:
-                        minutes = round((sec % 3600) // 60)
-                        seconds = round(sec % 60)
-                        if len(str(minutes)) == 1:
-                            minutes = f"0{minutes}"
-                        if len(str(seconds)) == 1:
-                            seconds = f"0{seconds}"
-                        widget["data00"][0]["timing"] = f"{minutes}:{seconds}"
-
-            elif widget["type"].lower() == "terracd_v1":
-                widget["data00"][0]["time"] = terracd_get_countdown()
-
-            elif widget["type"].lower() == "terracd_v2":
-                widget["data00"][0]["diff"] = terracd_get_countdown(False)
-                    
-    @rx.event
-    def update_all_widget(self, specific=False):
-        for widget in self.widgets:
-            if specific:
-                if widget["type"] == "crypto_v1" or widget["type"] == "crypto_v2":
-                    yield type(self).update_widget(widget["id"])
-            else:
-                yield type(self).update_widget(widget["id"])
 
     @rx.event
     def delete_widget(self, widget_id):
+        print("TRIGGER")
         for widget in self.widgets:
             if widget["id"] == widget_id:
                 self.widgets.remove(widget)
@@ -353,12 +272,97 @@ class Dashboard(rx.State):
     @rx.event
     def delete_all_widget(self):
         self.widgets = []
-    
+        yield type(self).sync_up_cloud
+
+    @rx.event
+    async def update_all_widget(self):
+        for widget in self.widgets:
+            if 'v1' in widget["type"]:
+                v1 = await self.get_state(WidgetsV1)
+                v1.update_widget(widget["id"])
+
+            if 'v2' in widget["type"]:
+                v2 = await self.get_state(WidgetsV2)
+                v2.update_widget(widget["id"])
+        
+
+    @rx.event
+    async def update_widget_type(self, t: str):
+        for widget in self.widgets:
+            if widget["type"] == t:
+                if 'v1' in widget["type"]:
+                    v1 = await self.get_state(WidgetsV1)
+                    yield type(v1).update_widget(widget["id"])
+
+                if 'v2' in widget["type"]:
+                    v2 = await self.get_state(WidgetsV2)
+                    yield type(v2).update_widget(widget["id"])
+
+    # ---- All widget management.
+class WidgetsV1(Dashboard):
+    @rx.event
+    async def update_widget(self, widget_id):
+        for widget in self.widgets:
+            if widget["id"] != widget_id:
+                continue
+            if 'v1' not in widget["type"]:
+                continue # WRONG VERSION
+
+            match widget["type"].lower():
+                case "crypto_v1":
+                    widget["data00"] = crypto_get_price(
+                        symbol= widget["name"],
+                        window= widget["data01"]
+                    )
+                    widget["data03"] = float(-round(((float(widget["data00"][0]["price"]) - float(widget["data00"][-1]["price"])) / float(widget["data00"][0]["price"])) * 100, 2))
+                case "weather_v1":
+                    name, data = weather_get_data(widget["name"])
+                    if name:
+                        widget["data00"] = data
+                case "worldclock_v1":
+                    widget["data00"] = worldclock_get_time(
+                        widget["data00"][0]["timezone"].replace(", ", "").replace(" ", "_")
+                    )
+                case "terracd_v1":
+                    widget["data00"][0]["time"] = terracd_get_countdown()
+                case "pomodoro_v1":
+                    if widget["data00"][0]["started"].lower() == "true":
+                        sec = round(float(widget["data00"][0]["sec_left"])) - 1
+                        widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["sec_left"]) - 1)
+                        if sec == 0:
+                            widget["data00"][0]["timing"] ="00:00"
+                            intervals = int(widget["data00"][0]["intervals"])
+                            mode = widget["data00"][0]["mode"]
+                            if mode == "pomodoro":
+                                if intervals >= 4:
+                                    widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["long"])*60)
+                                    widget["data00"][0]["mode"] = "long"
+                                else:
+                                    widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["short"])*60)
+                                    widget["data00"][0]["intervals"] = str(intervals +1)
+                                    widget["data00"][0]["mode"] = "short"
+                            elif mode == "short":
+                                widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["pomodoro"])*60)
+                                widget["data00"][0]["mode"] = "pomodoro"
+
+                            elif mode == "long":
+                                widget["data00"][0]["sec_left"] = str(float(widget["data00"][0]["pomodoro"])*60)
+                                widget["data00"][0]["intervals"] = "1"
+                                widget["data00"][0]["mode"] = "pomodoro"
+                        else:
+                            minutes = round((sec % 3600) // 60)
+                            seconds = round(sec % 60)
+                            if len(str(minutes)) == 1:
+                                minutes = f"0{minutes}"
+                            if len(str(seconds)) == 1:
+                                seconds = f"0{seconds}"
+                            widget["data00"][0]["timing"] = f"{minutes}:{seconds}"
+        yield type(self).sync_up_cloud
+
     widget_name: str = ""
     @rx.event
     def edit_widget_name(self, value: str, widget_id=""):
         self.widget_name = value
-        
         for widget in self.widgets:
             if widget["id"] == widget_id:
                 if widget["type"] == "weather_v1":
@@ -366,8 +370,8 @@ class Dashboard(rx.State):
 
                 if widget["type"] == "worldclock_v1":
                     widget["data01"] = worldclock_get_timezone(value).replace("_", " ")
+        yield type(self).sync_up_cloud
 
-    
     @rx.event
     def save_edit_widget(self, widget_id: str, val={}):
         for widget in self.widgets:
@@ -387,18 +391,8 @@ class Dashboard(rx.State):
 
                 self.widget_name = ""
                 yield type(self).update_widget(widget_id)
-
-    @rx.event
-    def crypto_percentage(self, widget_id):
-        for widget in self.widgets:
-            
-            if widget["id"] != widget_id:
-                continue
-            if widget["type"].lower() != "crypto_v1" and widget["type"].lower() != "crypto_v2":
-                continue
-            value = -round(((float(widget["data00"][0]["price"]) - float(widget["data00"][-1]["price"])) / float(widget["data00"][0]["price"])) * 100, 2)
-            widget["data03"] = float(value)
-    
+        yield type(self).sync_up_cloud
+                
     # POMODORO SPECIFIC
     pomodoro, short, long = "", "", ""
 
@@ -408,20 +402,21 @@ class Dashboard(rx.State):
     def edit_short(self, value): self.short = value
     @rx.event
     def edit_long(self, value): self.long = value
+
     @rx.event
     def save_edit_pomodoro(self, widget_id):
-        print("called_set", widget_id)
+        
         for widget in self.widgets:
             if widget["id"] == widget_id:
                 widget["data00"][0]["pomodoro"], widget["data00"][0]["short"], widget["data00"][0]["long"] = self.pomodoro, self.short, self.long
                 print(widget)
                 self.pomodoro, self.short, self.long = "25", "5", "15"
                 yield type(self).command_pomodoro(widget_id, "reset")
+        yield type(self).sync_up_cloud
 
     @rx.event
     def command_pomodoro(self, widget_id, command):
-        print(f"Before command : {self.widgets}")
-        print(f"Command: set {widget_id} to {command}")
+        
         for widget in self.widgets:
             if widget["id"] == widget_id:
                 if command == "start":
@@ -446,62 +441,75 @@ class Dashboard(rx.State):
                         seconds = f"0{seconds}"
                     widget["data00"][0]["timing"] = f"{minutes}:{seconds}"
         print(f"After command : {self.widgets}")
-
+        yield type(self).sync_up_cloud
     # QUICKNOTES SPECIFIC
     notes: str = ""
 
     @rx.event
     def save_notes(self, widget_id: str, new_text: str):
+        
         for widget in self.widgets:
             if widget["id"] == widget_id:
                 widget["data00"][0]["text"] = new_text
+        yield type(self).sync_up_cloud
                 
-
-    # FDWIDGET V2 SPECIFICALLY DESIGNED, MUST APPLY AFTER ANY EDIT / ON BLUR 
-    temp_name: str = ""
-    temp_data00: list[dict[str, str]] = []
-    temp_data01: str = ""
-    temp_data02: str = ""
-    temp_data03: int = 0
+class WidgetsV2(Dashboard): 
 
     @rx.event
-    def edit_any(self, value, types):
-        if types == "name": self.temp_name = value
-        if types == "00": self.temp_data00 = value
-        if types == "01": self.temp_data01 = value
-        if types == "02": self.temp_data02 = value
-        if types == "03": self.temp_data03 = value
-        print(self.temp_data01)
+    async def update_widget(self, widget_id):
         
-    @rx.event
-    def apply_any(self, widget_id):
         for widget in self.widgets:
-            if widget["id"] == widget_id:
-                if self.temp_name: 
-                    widget["name"] = self.temp_name
-                if self.temp_data00: 
-                    widget["data00"] = self.temp_data00
-                if self.temp_data01: 
-                    widget["data01"] = self.temp_data01
-                if self.temp_data02: 
-                    widget["data02"] = self.temp_data02
-                if self.temp_data03: 
-                    widget["data03"] = self.temp_data03
-                yield type(self).clear_any
-                yield type(self).update_widget(widget_id)
+            if widget["id"] != widget_id:
+                continue
+            if 'v1' not in widget["type"]:
+                continue
 
-    @rx.event   
-    def clear_any(self):
-        self.temp_name, self.temp_data00, self.temp_data01, self.temp_data02, self.temp_data03 = "", [], "", "", 0
+            match widget["type"].lower():
+                case "crypto_v2":
+                    widget["data00"] = crypto_get_price(
+                        symbol= widget["name"],
+                        window= widget["data01"]
+                    )
+                    widget["data03"] = float(-round(((float(widget["data00"][0]["price"]) - float(widget["data00"][-1]["price"])) / float(widget["data00"][0]["price"])) * 100, 2))
+                
+                case "terracd_v2":
+                    widget["data00"][0]["time"] = terracd_get_countdown() # TODO TWO VARIANT.
+        yield type(self).sync_up_cloud
 
-    # V2 Quick Tasks Specific
+    # Widget Global Editing
+    wn: str = ""
+    @rx.event
+    def set_wn(self, value):
+        self.wn = value
+
+    # Crypto SPECIFIC
+    currency: str = ""
+    @rx.event
+    def set_currency(self, value):
+        self.currency = value
+
+    @rx.event
+    def apply_c(self, id):
+        
+        for widget in self.widgets:
+            if widget["id"] == id:
+                if self.currency:
+                    widget["data01"] = self.currency
+
+                if self.wn:
+                    widget["name"] = self.wn
+                self.currency, self.wn = "", ""
+        yield type(self).sync_up_cloud
+
+    # Checklist SPECIFIC
     task: str = ""
     @rx.event
     def set_task(self, value):
         self.task = value 
 
-    @rx.event
+    @rx.event # TODO QUICK TOUR. 
     def add_tasks(self, widget_id):
+        
         for widget in self.widgets:
             if widget["id"] == widget_id:
                 if self.task == "":
@@ -514,14 +522,18 @@ class Dashboard(rx.State):
                 })  
                 self.task = ""
         yield type(self).sync_up_cloud
+
     @rx.event
     def delete_tasks(self, uid, widget_id):
+        
         for widget in self.widgets:
             if widget["id"] == widget_id:
                 widget["data00"] = [task for task in widget["data00"] if task["uid"] != uid] # New technic learned from stackoverflow: one for loop
         yield type(self).sync_up_cloud
+    
     @rx.event
     def mark_tasks(self, uid, wid):
+        
         for widget in self.widgets:
             if widget["id"] == wid:
                 for task in widget["data00"]:

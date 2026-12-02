@@ -4,7 +4,7 @@ from .FDstates import *
 from .FDcomponents import *
 from .FDauth import Auth
 
-@rx.page("/home", title="FlexDash | Dashboard", on_load=[Dashboard.init_page, Dashboard.sync_down_cloud, Dashboard.update_all_widget(True)])
+@rx.page("/home", title="FlexDash | Dashboard", on_load=[Dashboard.init_page, Dashboard.sync_down_cloud, WidgetsV2.update_widget_type("crypto_v2"), WidgetsV1.update_widget_type("cryptov1")])
 def home() -> rx.Component:
     empty = Dashboard.widgets.length() == 0 #type:ignore
     return rx.box(
@@ -16,8 +16,10 @@ def home() -> rx.Component:
                     rx.center(
                         rx.vstack(
                             rx.text("Nothing yet. Maybe add some widgets?"),
+                            rx.text(Dashboard.widgets),
                             rx.button(
                                 rx.text("Explore widgets", color=Setting.color["texts"]),
+                                
                                 background_color=Setting.color["buttons"],
                                 size="4",
                                 on_click=rx.redirect('/widgets')
@@ -47,10 +49,10 @@ def home() -> rx.Component:
                     rx.moment(
                         interval=1000,
                         on_change=[
-                            Dashboard.update_widget("",widget_type="pomodoro_v1"),  # type: ignore
-                            Dashboard.update_widget("", widget_type="worldclock_v1"), # type: ignore
-                            Dashboard.update_widget("", widget_type="terracd_v1"), # type: ignore
-                            Dashboard.update_widget("", widget_type="terracd_v2") # type: ignore
+                            Dashboard.update_widget_type("pomodoro_v1"),
+                            Dashboard.update_widget_type("worldclock_v1"),
+                            Dashboard.update_widget_type("terracd_v1"),
+                            Dashboard.update_widget_type("terracd_v2"),
                         ],
                         display="None",
                     ),
@@ -716,8 +718,8 @@ def landing() -> rx.Component:
                             ),
                             rx.vstack(
                                 rx.hstack(
-                                    rx.button(rx.text("Try Now", color="#FFFFFF"), variant="outline", width="128px", cursor="pointer", on_click=rx.redirect("#try")),
-                                    rx.button(rx.text("Create Account", color="#FFFFFF"), variant="outline", width="128px", cursor="pointer", on_click=rx.redirect("/signup")),
+                                    rx.button(rx.text("Try Now", color="#FFFFFF"), variant="outline", width="138px", cursor="pointer", on_click=rx.redirect("#try")),
+                                    rx.button(rx.text("Create Account", color="#FFFFFF"), variant="outline", width="138px", cursor="pointer", on_click=rx.redirect("/signup")),
                                 ),
                                 rx.button(rx.text("Enter Dashboard",  color="var(--gray-1)"), width="100%", background_color="var(--gray-12)", opacity=1, _hover={"opacity": 0.8}, cursor="pointer", on_click=rx.redirect("/home")),
                             ),
@@ -1358,6 +1360,7 @@ def landing() -> rx.Component:
                                 tech_stack("reflex.svg", "Frontend and Backend", "Reflex Python", "https://reflex.dev"),
                                 tech_stack("dragonfly.svg", "Database", "DragonflyDB", "https://www.dragonflydb.io/"),
                                 tech_stack("cloudflared.svg", "Hosting", "Cloudflare Tunnel", "https://developers.cloudflare.com/tunnel/"),
+                                tech_stack("typesense.svg", "Search & Query", "Typesense", "https://typesense.org/"),
                                 width="50%",
                             ),
                             rx.vstack(

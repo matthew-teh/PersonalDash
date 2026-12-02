@@ -324,15 +324,15 @@ def circle_progress(progress, size, label) -> rx.Component:
             font_size="32px",
             font_weight="500",
             opacity=0.8
-        ),
+        ),  # TODO : CACHING SYSTEM FOR WEB APIS
         view_box="0 0 100 100",
         width=f"7.5cqw",
         height=f"7.5cqw",
         overflow="hidden"
-    )
+    ) # TODO CURRENCY SYSTEM FOR LIMITING 
 
-
-
+# TODO SEPARATION OF WIDGET STATES
+# TODO VIEWPORT SCALABLE
 def create_link(text, link, external=False, paddin=False) -> rx.Component:
     return rx.el.a(
         text,
@@ -414,6 +414,7 @@ def landing_footer() -> rx.Component:
             create_link("Reflex", "https://reflex.dev/", True),
             create_link("DragonflyDB", "https://www.dragonflydb.io/", True),
             create_link("Cloudflare Tunnel", "https://developers.cloudflare.com/tunnel/", True),
+            create_link("Typesense", "https://typesense.org/", True)
         ),
         rx.spacer(),
         rx.vstack(

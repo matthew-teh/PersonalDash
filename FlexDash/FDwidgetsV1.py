@@ -21,14 +21,14 @@ def crypto_widget(widget) -> rx.Component:
                     rx.vstack(
                         rx.hstack(
                             rx.heading("Edit widget", size="3"),
-                            rx.button(rx.icon("check"), variant="ghost", on_click=Dashboard.save_edit_widget(widget["id"])),
+                            rx.button(rx.icon("check"), variant="ghost", on_click=WidgetsV1.save_edit_widget(widget["id"])),
                             width="100%",
                             justify="between",
                         ),
                         rx.text(f"Symbol", size="2"),
                         rx.input(
-                            value=Dashboard.widget_name,
-                            on_change=Dashboard.edit_widget_name,
+                            value=WidgetsV1.widget_name,
+                            on_change=WidgetsV1.edit_widget_name,
                             placeholder="BTCUSDT",
                             width="100%",
                         ),
@@ -43,7 +43,7 @@ def crypto_widget(widget) -> rx.Component:
                                     rx.segmented_control.item("4H", value="4h"),
                                     rx.segmented_control.item("1D", value="1d"),
                                     default_value=widget["data01"],
-                                    on_change=lambda val: Dashboard.save_edit_widget(widget["id"], val),
+                                    on_change=lambda val: WidgetsV1.save_edit_widget(widget["id"], val),
                                 ),
                             ),
                             
@@ -54,7 +54,7 @@ def crypto_widget(widget) -> rx.Component:
                     width="335px",
                 ),
             ),
-            rx.button(rx.icon("refresh_cw", size=16), variant="ghost", on_click=Dashboard.update_widget(widget["id"])),
+            rx.button(rx.icon("refresh_cw", size=16), variant="ghost", on_click=WidgetsV1.update_widget(widget["id"])),
             rx.button(rx.icon("trash_2", size=16), variant="ghost", on_click=Dashboard.delete_widget(widget["id"])),
             width="100%",
             height="20%",
@@ -111,14 +111,14 @@ def weather_widget(widget) -> rx.Component:
                     rx.vstack(
                         rx.hstack(
                             rx.heading("Edit widget", size="3"),
-                            rx.button(rx.icon("check"), variant="ghost", on_click=Dashboard.save_edit_widget(widget["id"])),
+                            rx.button(rx.icon("check"), variant="ghost", on_click=WidgetsV1.save_edit_widget(widget["id"])),
                             width="100%",
                             justify="between",
                         ),
                         rx.text(f"City: {widget["data01"]}", size="2"),
                         rx.input(
-                            value=Dashboard.widget_name,
-                            on_change=lambda val, cid=widget["id"]: Dashboard.edit_widget_name(val, cid),
+                            value=WidgetsV1.widget_name,
+                            on_change=lambda val, cid=widget["id"]: WidgetsV1.edit_widget_name(val, cid),
                             placeholder="New York",
                         ),
                     ),
@@ -127,7 +127,7 @@ def weather_widget(widget) -> rx.Component:
                 ),
                 
             ),
-            rx.button(rx.icon("refresh_cw", size=16), variant="ghost", on_click=lambda: Dashboard.update_widget(widget["id"])),
+            rx.button(rx.icon("refresh_cw", size=16), variant="ghost", on_click=lambda: WidgetsV1.update_widget(widget["id"])),
             rx.button(rx.icon("trash_2", size=16), variant="ghost", on_click=Dashboard.delete_widget(widget["id"])),
             width="100%",
             height="20%",
@@ -208,14 +208,14 @@ def worldclock_widget(widget) -> rx.Component:
                     rx.vstack(
                         rx.hstack(
                             rx.heading("Edit Card", size="3"),
-                            rx.button(rx.icon("check"), variant="ghost", on_click=Dashboard.save_edit_widget(widget["id"])),
+                            rx.button(rx.icon("check"), variant="ghost", on_click=WidgetsV1.save_edit_widget(widget["id"])),
                             width="100%",
                             justify="between"
                         ),
                         rx.text(f"City: {widget["data01"]}", size="2"),
                         rx.input(
-                            value=Dashboard.widget_name,
-                            on_change=lambda value, cid=widget["id"]: Dashboard.edit_widget_name(value, cid),
+                            value=WidgetsV1.widget_name,
+                            on_change=lambda value, cid=widget["id"]: WidgetsV1.edit_widget_name(value, cid),
                             placeholder = "Paris"
                         ), 
                     ),
@@ -282,29 +282,29 @@ def pomodoro_widget(widget) -> rx.Component:
                     rx.vstack(
                         rx.hstack(
                             rx.heading("Edit Card", size="3"),
-                            rx.button(rx.icon("check"), variant="ghost", on_click=Dashboard.save_edit_pomodoro(widget["id"])),
+                            rx.button(rx.icon("check"), variant="ghost", on_click=WidgetsV1.save_edit_pomodoro(widget["id"])),
                             width="100%",   
                             justify="between",
                         ),
                         
                         rx.text("Pomodoro Time (minutes)"),
                         rx.input(
-                            value=Dashboard.pomodoro,
-                            on_change=Dashboard.edit_pomodoro,
+                            value=WidgetsV1.pomodoro,
+                            on_change=WidgetsV1.edit_pomodoro,
                             placeholder="25",
                             width="100%",
                         ),
                         rx.text("Short and long breaks"),
                         rx.hstack(
                             rx.input(
-                                value=Dashboard.short,
-                                on_change=Dashboard.edit_short,
+                                value=WidgetsV1.short,
+                                on_change=WidgetsV1.edit_short,
                                 width="50%",
                                 placeholder="5",
                             ),
                             rx.input(
-                                value=Dashboard.long,
-                                on_change=Dashboard.edit_long,
+                                value=WidgetsV1.long,
+                                on_change=WidgetsV1.edit_long,
                                 width="50%",
                                 placeholder="15"
                             ),
@@ -322,9 +322,9 @@ def pomodoro_widget(widget) -> rx.Component:
         rx.vstack(
             rx.text(widget["data00"][0]["timing"], font_size="132px", weight="bold"),
             rx.hstack(
-                rx.button(rx.icon("play"), variant="ghost", on_click=Dashboard.command_pomodoro(widget["id"], "start")),
-                rx.button(rx.icon("pause"), variant="ghost", on_click=Dashboard.command_pomodoro(widget["id"], "stop")),
-                rx.button(rx.icon("timer-reset"), variant="ghost", on_click=Dashboard.command_pomodoro(widget["id"], "reset")),
+                rx.button(rx.icon("play"), variant="ghost", on_click=WidgetsV1.command_pomodoro(widget["id"], "start")),
+                rx.button(rx.icon("pause"), variant="ghost", on_click=WidgetsV1.command_pomodoro(widget["id"], "stop")),
+                rx.button(rx.icon("timer-reset"), variant="ghost", on_click=WidgetsV1.command_pomodoro(widget["id"], "reset")),
                 spacing="5",
             ),
             align_items="center",
@@ -364,7 +364,7 @@ def quicknotes_widget(widget) -> rx.Component:
             rx.text_area(
                 placeholder="Start typing here...",
                 value=widget["data00"][0]["text"],
-                on_change=lambda val: Dashboard.save_notes(widget["id"], val),
+                on_change=lambda val: WidgetsV1.save_notes(widget["id"], val),
                 width="100%",
                 height="100%",
                 color=Setting.color["texts"],

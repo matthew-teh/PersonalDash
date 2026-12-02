@@ -27,11 +27,11 @@ def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT W
                             cursor="pointer",
                             _hover={"opacity": 1}),
                         ),
-                        rx.hover_card.content(
+                        rx.hover_card.content( # TODO SET TO CLICK . 
                             rx.vstack(
                                 rx.hstack(
                                     rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
-                                    rx.button(rx.text("SAVE", color=Setting.color["texts"]), background_color=Setting.color["buttons"], opacity=0.6, _hover={"opacity": 1.0}, on_click=Dashboard.apply_any(widget["id"])),
+                                    rx.button(rx.text("SAVE", color=Setting.color["texts"]), background_color=Setting.color["buttons"], opacity=0.6, _hover={"opacity": 1.0}, on_click=WidgetsV2.apply_c(widget["id"])),
                                     justify="between",
                                     align="center",
                                     width="100%"
@@ -39,25 +39,24 @@ def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT W
                                 rx.vstack(
                                     rx.text("Widget Name: "),
                                     rx.input(
-                                        value=Dashboard.temp_name,
+                                        value=WidgetsV2.wn,
                                         placeholder=widget["name"],
-                                        on_change= lambda val : Dashboard.edit_any(val, "name")
+                                        on_change=lambda: WidgetsV2.set_wn,
                                     ),
                                     rx.text("Cryptocurrency: "),
                                     rx.input(
-                                        value=Dashboard.temp_data01,
+                                        value=WidgetsV2.currency,
                                         placeholder=widget["data01"],
-                                        on_change= lambda val : Dashboard.edit_any(val, "01")
+                                        on_change=lambda: WidgetsV2.set_currency,
                                     ),
                                 ),
                                 width="100%",
                             ),
-                            on_mouse_leave=Dashboard.clear_any
                         ),
                         direction="right",
                     ),
                     rx.box(width="0.4cqw", height="1px"),
-                    rx.icon("rotate-cw", width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: Dashboard.update_widget(widget["id"])),
+                    rx.icon("rotate-cw", width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: WidgetsV2.update_widget(widget["id"])),
                     rx.box(width="0.4cqw", height="1px"),
                     rx.icon("trash", width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: Dashboard.delete_widget(widget["id"])),
                     height="1.6cqw",
@@ -128,9 +127,9 @@ def render_tasks(item):
         rx.hstack(
             rx.text(item["tasks"], font_size="0.8cqw", text_decoration=rx.cond(item["status"] == "completed", "line-through", "")),
             rx.spacer(),
-            rx.icon(rx.cond(item["status"]=='completed', 'x', 'check'), width="0.8cqw", height="auto", opacity=0.5, _hover={"opacity": 1}, on_click=lambda: Dashboard.mark_tasks(item["uid"], item["wid"])),
+            rx.icon(rx.cond(item["status"]=='completed', 'x', 'check'), width="0.8cqw", height="auto", opacity=0.5, _hover={"opacity": 1}, on_click=lambda: WidgetsV2.mark_tasks(item["uid"], item["wid"])),
             rx.box(width="0.4cqw", height="1px"),
-            rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, width="0.8cqw", height="auto", on_click=lambda :Dashboard.delete_tasks(item["uid"], item["wid"])),
+            rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, width="0.8cqw", height="auto", on_click=lambda :WidgetsV2.delete_tasks(item["uid"], item["wid"])),
             align="center",
             width="100%",
             opacity=0.5,    
@@ -141,7 +140,7 @@ def render_tasks(item):
         padding = "0.4cqw",
         border_radius=Setting.smoothness,
         margin="0.1cqw",
-        width="100%",
+        width="99%",
         background_color = Setting.color["buttons"],
     )
 
@@ -163,18 +162,18 @@ def checklist_widget(widget) -> rx.Component:
             rx.hstack(
                 rx.input(
                     placeholder='Add tasks',
-                    value=Dashboard.task, 
-                    on_change=lambda : Dashboard.set_task, 
+                    value=WidgetsV2.task,  # TODO MERGEABLE WIDGETS
+                    on_change=lambda : WidgetsV2.set_task, 
                     on_key_down= lambda key: rx.cond(
                         key == "Enter",
-                        Dashboard.add_tasks(widget["id"]),
+                        WidgetsV2.add_tasks(widget["id"]),
                         None,
                     ),  
                     flex = "1",
                     height='1.8cqw'
                 ),
                 rx.box(width="0.4cqw", height="0.4cqw"),
-                rx.icon('plus', opacity=0.5, width="1.2cqw", height="auto", _hover={"opacity": 1}, on_click=lambda: Dashboard.add_tasks(widget["id"])),
+                rx.icon('plus', opacity=0.5, width="1.2cqw", height="auto", _hover={"opacity": 1}, on_click=lambda: WidgetsV2.add_tasks(widget["id"])),
                 align="center",
                 width="100%",
                 spacing="0"
@@ -192,7 +191,7 @@ def checklist_widget(widget) -> rx.Component:
             height="100%",
             spacing="0",
         ),
-        padding="8px",
+        padding="0.4cqw",
         overflow="hidden",
         width="100%",
         aspect_ratio="1/1",
@@ -266,7 +265,7 @@ def terracd_widget(widget) -> rx.Component:
         ),
         display="flex",
         flex_direction="column",
-        padding="8px",
+        padding="0.4cqw",
         overflow="hidden",
         width="100%",
         aspect_ratio="1/1",
