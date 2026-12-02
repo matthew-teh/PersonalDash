@@ -279,11 +279,11 @@ class Dashboard(rx.State): # Handle sidebar and widgets adding, removing.
         for widget in self.widgets:
             if 'v1' in widget["type"]:
                 v1 = await self.get_state(WidgetsV1)
-                v1.update_widget(widget["id"])
+                yield type(v1).update_widget(widget["id"])
 
             if 'v2' in widget["type"]:
                 v2 = await self.get_state(WidgetsV2)
-                v2.update_widget(widget["id"])
+                yield type(v2).update_widget(widget["id"])
         
 
     @rx.event
@@ -457,21 +457,22 @@ class WidgetsV2(Dashboard):
 
     @rx.event
     async def update_widget(self, widget_id):
-        
+        print("TRIGGERS")
         for widget in self.widgets:
             if widget["id"] != widget_id:
                 continue
-            if 'v1' not in widget["type"]:
+            if 'v2' not in widget["type"]:
                 continue
-
+            
             match widget["type"].lower():
                 case "crypto_v2":
                     widget["data00"] = crypto_get_price(
-                        symbol= widget["name"],
-                        window= widget["data01"]
+                        symbol= widget["data01"],
+                        window=widget["data02"]
                     )
+                    print(widget["data00"])
                     widget["data03"] = float(-round(((float(widget["data00"][0]["price"]) - float(widget["data00"][-1]["price"])) / float(widget["data00"][0]["price"])) * 100, 2))
-                
+                    print("GOT")
                 case "terracd_v2":
                     widget["data00"][0]["time"] = terracd_get_countdown() # TODO TWO VARIANT.
         yield type(self).sync_up_cloud
