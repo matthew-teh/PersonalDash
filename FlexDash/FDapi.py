@@ -197,7 +197,7 @@ def terracd_get_countdown(formatted=True):
     ))
 
     t_unix = t_ny.timestamp()
-
+    
     diff = int(t_unix - unix)
     if formatted: 
         hours = diff // 3600

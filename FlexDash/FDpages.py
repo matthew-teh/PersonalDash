@@ -41,9 +41,9 @@ def home() -> rx.Component:
                                 Dashboard.widgets,
                                 lambda item: render_widget(item)
                             ),
-                            padding="8px",
+                            padding="0.2cqw",
                             columns=Setting.widget_per_row,
-                            gap="8px",
+                            gap="0px",
                         ),
                     ),
                     rx.moment(
@@ -69,12 +69,14 @@ def home() -> rx.Component:
             ),
             width="100%",
             height="100%",
+            spacing="0",
+            
         ),
         width="100vw",
         height="100vh",
-        padding="8px",
+        padding="0.4cqw",
         background_color = Setting.color["pages"],
-        color=Setting.color["texts"]
+        color=Setting.color["texts"],
     )
 
 @rx.page("/widgets", title="FlexDash | Widgets", on_load=Dashboard.init_page)
@@ -142,7 +144,7 @@ def widgets() -> rx.Component:
         ),
         width="100vw",
         height="100vh",
-        padding="8px",
+        padding="0.4cqw",
         background_color = Setting.color["pages"],
         color=Setting.color["texts"]
     )
@@ -457,7 +459,7 @@ def settings() -> rx.Component:
         ),
         width="100%",
         height="100vh",
-        padding="8px",
+        padding="0.4cqw ",
         background_color = Setting.color["pages"],
         color=Setting.color["texts"]
     )
@@ -1493,7 +1495,6 @@ def landing() -> rx.Component:
                                     header = "Are mobile devices supported?",
                                     content = "Not yet, we have planned this at FlexDash V7",
                                 ),
-                                # TODO UPDATE CACHES ( SQLITE3 TO DRAGONFLYDB )
                                 collapsible=True,
                                 width="100%",
                                 type="multiple",
@@ -1703,7 +1704,7 @@ def account() -> rx.Component:
 
         width="100vw",
         height="100vh",
-        padding="8px",
+        padding="0.4cqw",
         background_color = Setting.color["pages"],
         color=Setting.color["texts"]
     )

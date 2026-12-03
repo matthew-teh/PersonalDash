@@ -7,10 +7,10 @@ from . import FDwidgetsV2
 
 # ---- SIDEBAR START
 def sidebar_items(name: str, image: str, link: str, redirect: bool) -> rx.Component:
-    return rx.button(
+    return rx.hstack(
         rx.hstack(
-            rx.image(src=f"{image}_{Setting.appearance}.svg"),
-            rx.cond(Setting.expanded, rx.text(name, font_size="16px", color=Setting.color["texts"], white_space="nowrap"), rx.fragment()),
+            rx.image(src=f"{image}_{Setting.appearance}.svg", width="1.25cqw", height="auto"),
+            rx.cond(Setting.expanded, rx.text(name, font_size="0.8cqw", color=Setting.color["texts"], white_space="nowrap"), rx.fragment()),
             width="100%",
             height="100%",
             align="center",
@@ -21,24 +21,28 @@ def sidebar_items(name: str, image: str, link: str, redirect: bool) -> rx.Compon
         transition="all 0.2s ease-in-out",
         width="100%",
         variant="ghost",
-        border_radius=Setting.smoothness,
-        height="32px",
+        height="4.2cqh",
         on_click= Dashboard.set_page(link, redirect),
+        border_radius=Setting.smoothness,
+        
         border = rx.cond(
             Dashboard.page == link.lower(), 
             rx.cond(
                 Setting.appearance=="dark",
-                "1px solid rgba(255, 255, 255, 0.2)",
-                "1px solid rgba(0, 0, 0, 0.2)"
+                "0.1cqh solid rgba(255, 255, 255, 0.2)",
+                "0.1cqh solid rgba(0, 0, 0, 0.2)"
             ),
-            "1px solid transparent"
-            )
+            "0.1cqh solid transparent"
+            ),
+        
+        cursor = "pointer",
+        padding = "0.8cqh"
     )
 def sidebar_items_functional(name: str, image: str, function) -> rx.Component:
-    return rx.button(
+    return rx.hstack(
         rx.hstack(
-            rx.image(src=f"{image}_{Setting.appearance}.svg"),
-            rx.cond(Setting.expanded, rx.text(name, font_size="16px", color=Setting.color["texts"], white_space="nowrap"), ""),
+            rx.image(src=f"{image}_{Setting.appearance}.svg", width="1.25cqw", height="auto"),
+            rx.cond(Setting.expanded, rx.text(name, font_size="0.8cqw", color=Setting.color["texts"], white_space="nowrap"), ""),
             width="100%",
             height="100%",
             align_items="center",
@@ -50,8 +54,10 @@ def sidebar_items_functional(name: str, image: str, function) -> rx.Component:
         width="100%",
         variant="ghost",
         border_radius=Setting.smoothness,
-        height="32px",
+        height="4.2cqh",
         on_click=function,
+        padding = "0.8cqh",
+        cursor = "pointer"
     )
 
 def sidebar_separator(text) -> rx.Component:
@@ -59,20 +65,22 @@ def sidebar_separator(text) -> rx.Component:
         Setting.expanded,
         rx.hstack(
             rx.separator(flex_grow="1"),
-            rx.text(text, font_size="12px", opacity=0.8, white_space="nowrap"),
+            rx.box(width="2cqw"),
+            rx.text(text, font_size="0.6cqw", opacity=0.8, white_space="nowrap"),
+            rx.box(width="2cqw"),
             rx.separator(flex_grow="1"),
-            spacing="4",
+            spacing="0",
             align="center",
             width="100%",
-            height="40px"
+            height="4cqh",
         ),
-        rx.hstack(rx.separator(flex_grow="1"), width="100%", spacing="4", align="center", height="40px"),
+        rx.hstack(rx.separator(flex_grow="1"), width="100%", spacing="4", align="center", height="2.5cqh"),
     )
 def sidebar() -> rx.Component:
     return rx.box(
         rx.vstack(
             rx.hstack(
-                rx.image(
+                rx.image( # 1cqw = px / 2 * 0.1
                     src= rx.cond(
                         Dashboard.hovering,
                         rx.cond(
@@ -85,53 +93,67 @@ def sidebar() -> rx.Component:
                     on_mouse_enter=Dashboard.flip_hover,
                     on_mouse_leave=Dashboard.flip_hover,
                     border_radius="4px", 
-                    width=rx.cond(Setting.expanded, "19%", "48px"),
+                    width=rx.cond(Setting.expanded, "19%", "2.8cqh"),
                     height="auto",
                     on_click=Setting.flip_expanded,
+                    border="1px solid rgba(255, 255, 255, 0.15)"
                 ),
+                rx.box(width="0.4cqw"),
                 rx.cond(
                     Setting.expanded,                
                     rx.vstack(
-                        rx.text("FlexDash V7", weight="bold", font_size="24px", white_space="nowrap"),
-                        rx.text(Auth.logged_username, font_size="16px", opacity=0.5),
+                        rx.text("FlexDash V7", weight="bold", font_size="2.8cqh", white_space="nowrap"),
+                        rx.text(Auth.logged_username, font_size="1.8cqh", opacity=0.5),
                         spacing="0",    
                         width="100%",
                     ),
                     rx.fragment(),
                 ),
                 align_items="center",
-                min_height="58px",
+                height="5cqh",
+                spacing="0"
             ),  
+            rx.box(height="1.5cqh"),
             rx.vstack(
                 sidebar_separator("Widgets Home"),
+                rx.box(height="1cqh"),
                 sidebar_items("Dashboard", "/lucide_icons/house", "/home", True),
+                rx.box(height="1cqh"),
                 sidebar_items("Add widgets", "/lucide_icons/shopping_bag", "/widgets", True),
+                rx.box(height="1cqh"),
                 sidebar_separator("Widgets control"),
+                rx.box(height="1cqh"),
                 sidebar_items_functional("Refresh all", "/lucide_icons/refresh_cw", Dashboard.update_all_widget),
+                rx.box(height="1cqh"),
                 sidebar_items_functional("Delete all", "/lucide_icons/trash", Dashboard.delete_all_widget),
+                rx.box(height="1cqh"),
                 sidebar_separator("Cloud Status"),
+                rx.box(height="1cqh"),
                 sidebar_items_functional("Sync now", "/lucide_icons/cloud_sync", Dashboard.sync_up_cloud),
+                rx.box(height="1cqh"),
                 rx.hstack(
-                    rx.image(src=f"/lucide_icons/cloud_check_{Setting.appearance}.svg"),
-                    rx.cond(Setting.expanded,rx.text(Dashboard.sync_status, white_space="nowrap"), rx.fragment()),
+                    rx.image(src=f"/lucide_icons/cloud_check_{Setting.appearance}.svg", width="1.25cqw", height="auto"),
+                    rx.cond(Setting.expanded,rx.text(Dashboard.sync_status, white_space="nowrap", font_size="0.8cqw"), rx.fragment()),
                     opacity = 0.5,
                     _hover={"opacity": 1.0},
                     transition="opacity 0.2s ease-in-out",
-                    width="100%",
                     variant="ghost",
                     border_radius=Setting.smoothness,
-                    height="32px",
+                    width="100%",
+                    height="3.8cqh",
+                    padding="0.5cqh",
                     justify=rx.cond(Setting.expanded, "start", "center"),
                 ),
+                rx.box(height="1cqh"),
                 rx.flex(
                     rx.vstack(
-                        rx.image(src=f"lucide_icons/square_dashed_mouse_pointer_{Setting.appearance}.svg", opacity=rx.cond(Dashboard.parking, 1.0, 0.5)),
+                        rx.image(src=f"lucide_icons/square_dashed_mouse_pointer_{Setting.appearance}.svg", opacity=rx.cond(Dashboard.parking, 1.0, 0.5), width="1.5cqw", height="auto"),
                         rx.cond(
                             Setting.expanded,
                             rx.cond(
                                 Dashboard.parking,
-                                rx.text("CURSOR PARKED HERE", opacity=1.0, white_space="nowrap"),
-                                rx.text("CURSOR PARKING AREA", opacity=0.5, white_space="nowrap"),
+                                rx.text("CURSOR PARKED HERE", opacity=1.0, white_space="nowrap", font_size="1cqw"),
+                                rx.text("CURSOR PARKING AREA", opacity=0.5, white_space="nowrap", font_size="1cqw"),
                             ),
                             rx.fragment(),
                         ),
@@ -150,22 +172,28 @@ def sidebar() -> rx.Component:
                     on_mouse_leave=Dashboard.sidebar_parking(False),
                 ),
 
-
+                rx.box(height="1cqh"),
                 sidebar_separator("Preferences"),
+                rx.box(height="1cqh"),
                 sidebar_items("Account", "/lucide_icons/user_round", "/account", True),
+                rx.box(height="1cqh"),
                 sidebar_items("Settings", "/lucide_icons/settings", "/settings", True),
-                width="96%",
-                height="100%",
+
+                width="100%",
+                flex = "1",
                 justify="center",
                 align="center",
+                spacing="0"
             ),
             height="100%",
-            align="center"
+            align="center",
+            spacing = "0"
         ),
         width=rx.cond(Setting.expanded, "13%", "2.5%"),
         height="100%",
-        padding="8px",
-        border_radius=Setting.smoothness,
+        padding="0.4cqw",
+        border="1px solid rgba(255, 255, 255, 0.1)",
+        border_width="0px 1px 0px 0px",
         color=Setting.color["texts"],
         overflow="hidden",
         style={
@@ -324,15 +352,13 @@ def circle_progress(progress, size, label) -> rx.Component:
             font_size="32px",
             font_weight="500",
             opacity=0.8
-        ),  # TODO : CACHING SYSTEM FOR WEB APIS
+        ),  #
         view_box="0 0 100 100",
         width=f"7.5cqw",
         height=f"7.5cqw",
         overflow="hidden"
     ) # TODO CURRENCY SYSTEM FOR LIMITING 
 
-# TODO SEPARATION OF WIDGET STATES
-# TODO VIEWPORT SCALABLE
 def create_link(text, link, external=False, paddin=False) -> rx.Component:
     return rx.el.a(
         text,

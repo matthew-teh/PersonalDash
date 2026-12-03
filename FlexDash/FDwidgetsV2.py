@@ -3,7 +3,7 @@ import reflex as rx
 from .FDstates import *
 from . import FDcomponents
 
-def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT WRONG. DELAYED V7
+def crypto_widget(widget) -> rx.Component: 
     return rx.box(
         rx.vstack(
             rx.vstack(
@@ -113,13 +113,12 @@ def crypto_widget(widget) -> rx.Component: # TODO OPTIMIZE ALL WIDGETS, FORMAT W
             spacing="0",
             width="100%",
             height="100%",  
+            overflow="hidden",
+            aspect_ratio=" 1/1",
+            style={"background_color": Setting.color["widgets"]},
+            border_radius=Setting.smoothness,
         ),  
-        overflow="hidden",
-        width="100%",
-        aspect_ratio=" 1/1",
-        style={"background_color": Setting.color["widgets"]},
-        border_radius=Setting.smoothness,
-        
+        margin= "0.2cqw"        
     )   
 
 def render_tasks(item):
@@ -190,85 +189,213 @@ def checklist_widget(widget) -> rx.Component:
             ),
             height="100%",
             spacing="0",
+                 padding="0.4cqw",
+            overflow="hidden",
+            width="100%",
+            aspect_ratio="1/1",
+            background_color= Setting.color["widgets"],
+            border_radius=Setting.smoothness
         ),
-        padding="0.4cqw",
-        overflow="hidden",
-        width="100%",
-        aspect_ratio="1/1",
-        background_color= Setting.color["widgets"],
-        border_radius=Setting.smoothness
+        margin="0.2cqw"
     )
 
 
 def terracd_widget(widget) -> rx.Component:
     size = 150
     time = widget["data00"][0]["diff"].split("|")
+    linked = rx.cond(
+        widget["mergeable"][0]["merged"] == "true",
+        True, False   
+    )
+    position = rx.cond(widget["mergeable"][0]["pos"] == "left", True, False)
+    mg = rx.cond(
+        linked,
+        f"0.2cqw {rx.cond(position, "0.2cqw", "0px")} 0.2cqw {rx.cond(position, "0px", "0.2cqw")}",
+        "0.2cqw",
+    )
+    rd = rx.cond(
+        linked,
+        f"{rx.cond(position, "0px", Setting.smoothness)} {rx.cond(position, Setting.smoothness, "0px")} {rx.cond(position, Setting.smoothness, "0px")} {rx.cond(position, "0px", Setting.smoothness)}",
+        Setting.smoothness
+    ),
     return rx.box(
-        rx.hstack(
-            rx.image(src=f"/lucide_icons/clock_fading_{Setting.appearance}.svg", width="1.45cqw"),
-            rx.heading("TERRA COUNTDOWN", weight="bold", font_size="1.2cqw"),
-            rx.spacer(),
-            rx.icon('trash', width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"])),
-            spacing="2",
-            align="center",
-            width="100%",
-            height="32px",
-        ),
-        rx.box(width="0.4cqw", height="0.4cqw"),
-        rx.center(
+        rx.cond(
+            linked, # SEPARATED for Easier reading, but less efficient, more identical code
+            rx.vstack(
+                rx.cond(
+                    position,
+                    rx.hstack(
+                        rx.image(
+                            src = rx.cond(
+                                linked,
+                                f"/lucide_icons/link_broken_{Setting.appearance}.svg",
+                                f"/lucide_icons/link_{Setting.appearance}.svg"
+                            ), 
+                            width="0.8cqw", 
+                            height="auto", 
+                            color=Setting.color["texts"], 
+                            opacity=0.5, 
+                            _hover={"opacity": 1},
+                            on_click=lambda: WidgetsV2.merge(widget["id"])
+                        ),
+                        align="center",
+                        justify="end",
+                        width="100%",
+                        height="1.6cqw"
+                    ),
+                    rx.hstack(
+                        rx.image(src=f"/lucide_icons/clock_fading_{Setting.appearance}.svg", width="1.45cqw"),
+                        rx.heading("TERRA COUNTDOWN", weight="bold", font_size="1.2cqw"),
+                        height="1.6cqw"
+                    ),
+                ),
+                rx.cond(
+                    position,
+                    rx.center(
+                        rx.hstack(
+                            rx.vstack(
+                                FDcomponents.circle_progress(time[2].to(float)/60, size, time[2]), 
+                                rx.box(width="0.2cqw", height="0.2cqw"),
+                                rx.text("Minutes", font_size="0.8cqw"), 
+                                align="center", 
+                                spacing="0",
+                            ),
+                            rx.box(width="2.5cqw", height="1px"),
+                            rx.vstack(
+                                FDcomponents.circle_progress(time[3].to(float)/60, size, time[3]), 
+                                rx.box(width="0.4cqw", height="0.2cqw"),
+                                rx.text("Seconds", font_size="0.8cqw"), 
+                                align="center", 
+                                spacing="0",
+                            ),
+                            width="100%",
+                            spacing="0",
+                            height="100%",
+                            align="center",
+                            justify_content="center",
+                        ),
+                        
+                        min_height="0",
+                        flex="1",
+                        width="100%"
+                    ),
+                    rx.center(
+                        rx.hstack(
+                            rx.vstack(
+                                FDcomponents.circle_progress(time[0].to(float)/6, size, time[0]), 
+                                rx.box(width="0.4cqw", height="0.2cqw"),
+                                rx.text("Days", font_size="0.8cqw"), 
+                                align="center", 
+                                spacing="0",
+                            ),
+                            rx.box(width="2.5cqw", height="1px"),
+                            rx.vstack(
+                                FDcomponents.circle_progress(time[1].to(float)/24, size, time[1]), 
+                                rx.box(width="0.4cqw", height="0.2cqw"),
+                                rx.text("Hours", font_size="0.8cqw"), 
+                                align="center", 
+                                spacing="0",
+                            ),
+                            width="100%",
+                            spacing="0",
+                            height="100%",
+                            align="center",
+                            justify_content="center",
+                        ),
+                        min_height="0",
+                        width="100%",
+                        flex="1",
+                    ),
+                ),
+                height="21.2cqw",
+                spacing="0",
+                padding="0.4cqw",
+                width="100%",
+                background_color=Setting.color["widgets"],
+                border_radius=rd,
+            ),
             rx.vstack(
                 rx.hstack(
-                    rx.vstack(
-                        FDcomponents.circle_progress(time[0].to(float)/6, size, time[0]), 
-                        rx.box(width="0.4cqw", height="0.4cqw"),
-                        rx.text("Days", font_size="0.8cqw"), 
-                        align="center", 
-                        spacing="0",
+                    rx.image(src=f"/lucide_icons/clock_fading_{Setting.appearance}.svg", width="1.45cqw"),
+                    rx.heading("TERRA COUNTDOWN", weight="bold", font_size="1.2cqw"),
+                    rx.spacer(),
+                    
+                    rx.image(
+                        src = rx.cond(
+                            linked,
+                            f"/lucide_icons/link_broken_{Setting.appearance}.svg",
+                            f"/lucide_icons/link_{Setting.appearance}.svg"
+                        ), 
+                        width="0.8cqw", 
+                        height="auto", 
+                        color=Setting.color["texts"], 
+                        opacity=0.5, 
+                        _hover={"opacity": 1},
+                        on_click=lambda: WidgetsV2.merge(widget["id"])
                     ),
-                    rx.box(width="0.4cqw", height="1px"),
-                    rx.vstack(
-                        FDcomponents.circle_progress(time[1].to(float)/24, size, time[1]), 
-                        rx.box(width="0.4cqw", height="0.4cqw"),
-                        rx.text("Hours", font_size="0.8cqw"), 
-                        align="center", 
-                        spacing="0",
-                    ),
+                    rx.icon('trash', width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"])),
+                    spacing="2",
+                    align="center",
                     width="100%",
-                    spacing="0"
+                    height="1.6cqw",
                 ),
                 rx.box(width="0.4cqw", height="0.4cqw"),
-                rx.hstack(
+                rx.center(
                     rx.vstack(
-                        FDcomponents.circle_progress(time[2].to(float)/60, size, time[2]), 
-                        rx.box(width="0.4cqw", height="0.4cqw"),
-                        rx.text("Minutes", font_size="0.8cqw"), 
-                        align="center", 
-                        spacing="0",
+                        rx.hstack(
+                            rx.vstack(
+                                FDcomponents.circle_progress(time[0].to(float)/6, size, time[0]), 
+                                rx.box(width="0.4cqw", height="0.2cqw"),
+                                rx.text("Days", font_size="0.8cqw"), 
+                                align="center", 
+                                spacing="0",
+                            ),
+                            rx.box(width="0.4cqw", height="1px"),
+                            rx.vstack(
+                                FDcomponents.circle_progress(time[1].to(float)/24, size, time[1]), 
+                                rx.box(width="0.4cqw", height="0.2cqw"),
+                                rx.text("Hours", font_size="0.8cqw"), 
+                                align="center", 
+                                spacing="0",
+                            ),
+                            width="100%",
+                            spacing="0"
+                        ),
+                        rx.box(width="0.4cqw", height="0.2cqw"),
+                        rx.hstack(
+                            rx.vstack(
+                                FDcomponents.circle_progress(time[2].to(float)/60, size, time[2]), 
+                                rx.box(width="0.2cqw", height="0.2cqw"),
+                                rx.text("Minutes", font_size="0.8cqw"), 
+                                align="center", 
+                                spacing="0",
+                            ),
+                            rx.box(width="0.2cqw", height="1px"),
+                            rx.vstack(
+                                FDcomponents.circle_progress(time[3].to(float)/60, size, time[3]), 
+                                rx.box(width="0.4cqw", height="0.2cqw"),
+                                rx.text("Seconds", font_size="0.8cqw"), 
+                                align="center", 
+                                spacing="0",
+                            ),
+                            width="100%",
+                            spacing="0"
+                        ),
+                        justify_content="center",
+                        align_items="center",
+                        spacing="0"
                     ),
-                    rx.box(width="0.4cqw", height="1px"),
-                    rx.vstack(
-                        FDcomponents.circle_progress(time[3].to(float)/60, size, time[3]), 
-                        rx.box(width="0.4cqw", height="0.4cqw"),
-                        rx.text("Seconds", font_size="0.8cqw"), 
-                        align="center", 
-                        spacing="0",
-                    ),
+                    min_height = 0,
                     width="100%",
-                    spacing="0"
                 ),
-                justify_content="center",
-                align_items="center",
-                spacing="0"
+                spacing="0",
+                padding="0.4cqw",
+                overflow="hidden",
+                width="100%",
+                height="100%",
+                background_color=Setting.color["widgets"],
+                border_radius=rd
             ),
-            flex="1",
-            min_height = 0,
         ),
-        display="flex",
-        flex_direction="column",
-        padding="0.4cqw",
-        overflow="hidden",
-        width="100%",
-        aspect_ratio="1/1",
-        background_color=Setting.color["widgets"],
-        border_radius=Setting.smoothness
+        margin=mg,  
     )
