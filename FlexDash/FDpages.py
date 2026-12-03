@@ -10,6 +10,7 @@ def home() -> rx.Component:
     return rx.box(
         rx.hstack(
             sidebar(),
+            rx.box(width="0.2cqw"),
             rx.cond(
                 empty,
                 rx.box(
@@ -41,9 +42,10 @@ def home() -> rx.Component:
                                 Dashboard.widgets,
                                 lambda item: render_widget(item)
                             ),
-                            padding="0.2cqw",
                             columns=Setting.widget_per_row,
-                            gap="0px",
+                            align="start",
+                            gap="0.2cqw",
+                            flow="dense",
                         ),
                     ),
                     rx.moment(

@@ -3,6 +3,19 @@ import reflex as rx
 from .FDstates import *
 from . import FDcomponents
 
+props = {
+    "spacing" : "0",
+    "overflow" : "hidden",
+    "background_color" : Setting.color["widgets"],
+    "border_radius" : Setting.smoothness,
+    "height" : "100%",
+    "width" : "100%",
+}
+
+
+def space() -> rx.Component: # most uselful component ever.
+    return rx.box(width="0.4cqw") 
+
 def crypto_widget(widget) -> rx.Component: 
     return rx.box(
         rx.vstack(
@@ -13,51 +26,84 @@ def crypto_widget(widget) -> rx.Component:
                         alt="",
                         width="1.4cqw" # 24PX = 1.2 cqw
                     ),
-                    rx.box(width="0.4cqw", height="1px"),
+                    space(),
                     rx.heading(f"{widget["name"].split(" ")[0]}", font_size="1.2cqw"),
-                    rx.box(width="0.4cqw", height="1px"),
+                    space(),
                     rx.text(f"{widget["name"].split(" ")[1]}", font_size="0.6cqw", opacity=0.6),
-                    rx.box(width="0.4cqw", height="1px"),
+                    space(),
                     rx.spacer(),
-                    rx.hover_card.root(
-                        rx.hover_card.trigger(
-                            rx.icon("pencil-line", width="0.8cqw", height="auto", color=Setting.color["texts"],opacity=0.5,
+                    rx.icon("rotate-cw", width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: WidgetsV2.update_widget(widget["id"])),
+                    space(),
+                    rx.dialog.root(
+                        rx.dialog.trigger(
+                            rx.icon("settings", width="0.8cqw", height="auto", color=Setting.color["texts"],opacity=0.5,
                             background_color="transparent",
                             padding="0",
                             cursor="pointer",
                             _hover={"opacity": 1}),
                         ),
-                        rx.hover_card.content( # TODO SET TO CLICK . 
+                        rx.dialog.content( 
                             rx.vstack(
                                 rx.hstack(
                                     rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
-                                    rx.button(rx.text("SAVE", color=Setting.color["texts"]), background_color=Setting.color["buttons"], opacity=0.6, _hover={"opacity": 1.0}, on_click=WidgetsV2.apply_c(widget["id"])),
+                                    rx.dialog.close(
+                                        rx.hstack(
+                                            rx.icon("save", color=Setting.color["texts"], height="16px", width="auto", opacity=0.6, _hover={"opacity" : 1.0}, on_click=WidgetsV2.apply_c(widget["id"])),
+                                            rx.icon('x', color=Setting.color["texts"], height="16px", width="auto", opacity=0.6, _hover={"opacity" : 1.0}),
+                                        ),
+                                    ),
                                     justify="between",
                                     align="center",
                                     width="100%"
                                 ),
                                 rx.vstack(
-                                    rx.text("Widget Name: "),
+                                    rx.text("Name"),
                                     rx.input(
                                         value=WidgetsV2.wn,
                                         placeholder=widget["name"],
                                         on_change=lambda: WidgetsV2.set_wn,
+                                        width="100%",
                                     ),
-                                    rx.text("Cryptocurrency: "),
+                                    rx.text("Cryptocurrency USDT"),
                                     rx.input(
                                         value=WidgetsV2.currency,
                                         placeholder=widget["data01"],
                                         on_change=lambda: WidgetsV2.set_currency,
+                                        width="100%",
                                     ),
+                                    rx.text("Interval"),
+                                    rx.segmented_control.root(
+                                        rx.segmented_control.item('1s', value="1s"),
+                                        rx.segmented_control.item('15m', value="15m"),
+                                        rx.segmented_control.item('1H', value="1h"),
+                                        rx.segmented_control.item('4H', value="4h"),
+                                        rx.segmented_control.item('1D', value="1d"),
+                                        width="100%",
+                                        on_change=lambda val: WidgetsV2.set_cinterval(widget["id"], val),
+                                        value = widget["data02"]
+                                    ),
+                                    rx.text("Widget Length"),
+                                    rx.segmented_control.root(
+                                        rx.foreach(
+                                            Setting.wprx,
+                                            lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                                        
+                                        ),
+                                        on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
+                                        value = widget["length"].to(str),
+                                        width="100%",
+                                    ),
+                                    width="100%"
                                 ),
                                 width="100%",
+                                height="100%",                                
                             ),
+                            width="25vw",
+                            padding="16px",
+                            height="50vh",
                         ),
-                        direction="right",
                     ),
-                    rx.box(width="0.4cqw", height="1px"),
-                    rx.icon("rotate-cw", width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: WidgetsV2.update_widget(widget["id"])),
-                    rx.box(width="0.4cqw", height="1px"),
+                    space(),
                     rx.icon("trash", width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: Dashboard.delete_widget(widget["id"])),
                     height="1.6cqw",
                     spacing="0", # 0.4 cqw
@@ -110,15 +156,11 @@ def crypto_widget(widget) -> rx.Component:
                 margin={ "top": 10, "right": 0, "bottom": 0, "left": 0 },
                 height="100%"
             ),
-            spacing="0",
-            width="100%",
-            height="100%",  
-            overflow="hidden",
-            aspect_ratio=" 1/1",
-            style={"background_color": Setting.color["widgets"]},
-            border_radius=Setting.smoothness,
+            **props,
+            aspect_ratio=f"{widget["length"]} / 1", 
         ),  
-        margin= "0.2cqw"        
+        overflow="hidden",
+        grid_column=f"span {widget["length"]}",
     )   
 
 def render_tasks(item):
@@ -127,7 +169,7 @@ def render_tasks(item):
             rx.text(item["tasks"], font_size="0.8cqw", text_decoration=rx.cond(item["status"] == "completed", "line-through", "")),
             rx.spacer(),
             rx.icon(rx.cond(item["status"]=='completed', 'x', 'check'), width="0.8cqw", height="auto", opacity=0.5, _hover={"opacity": 1}, on_click=lambda: WidgetsV2.mark_tasks(item["uid"], item["wid"])),
-            rx.box(width="0.4cqw", height="1px"),
+            space(),
             rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, width="0.8cqw", height="auto", on_click=lambda :WidgetsV2.delete_tasks(item["uid"], item["wid"])),
             align="center",
             width="100%",
@@ -138,9 +180,10 @@ def render_tasks(item):
         ),
         padding = "0.4cqw",
         border_radius=Setting.smoothness,
-        margin="0.1cqw",
-        width="99%",
-        background_color = Setting.color["buttons"],
+        margin_bottom="0.1cqw",
+        width="100%",
+        background_color = Setting.color["widgets"],
+        border="1px solid rgba(255, 255, 255, 0.15)"
     )
 
 def checklist_widget(widget) -> rx.Component:
@@ -148,9 +191,73 @@ def checklist_widget(widget) -> rx.Component:
         rx.vstack(
             rx.hstack(
                 rx.image(src=f"/lucide_icons/list_checks_{Setting.appearance}.svg", width="1.45cqw"),
-                rx.box(width="0.4cqw", height="1px"),
-                rx.heading("CHECKLIST", weight="bold", font_size="1.2cqw"),
+                space(),
+                rx.heading(widget["name"], weight="bold", font_size="1.2cqw"),
                 rx.spacer(),
+                rx.dialog.root(
+                    rx.dialog.trigger(
+                        rx.icon(
+                            "settings", 
+                            width="0.8cqw", 
+                            height="auto", 
+                            color=Setting.color["texts"], 
+                            opacity=0.5,
+                            _hover={"opacity" : 1},
+                            cursor="pointer"
+                        ),
+                    ),
+                    rx.dialog.content(
+                        rx.vstack(
+                            rx.hstack(
+                                rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
+                                rx.dialog.close(
+                                    rx.icon(
+                                        'save',
+                                        color=Setting.color["texts"],
+                                        height="16px",
+                                        width="auto",
+                                        opacity=0.6,
+                                        _hover={"opacity": 1},
+                                        on_click=WidgetsV2.apply_wn(widget["id"])
+                                    ),
+                                    space(),
+                                    rx.icon(
+                                        'x',
+                                        color=Setting.color["texts"],
+                                        height="16px",
+                                        width="auto",
+                                        opacity=0.6,
+                                        _hover={"opacity" : 1},
+                                    ),
+
+                                ),
+                                align="center",
+                                justify="between",
+                                width="100%",
+                            ),
+                            rx.text("Name"),
+                            rx.input(
+                                placeholder = widget["name"],
+                                value = WidgetsV2.wn,
+                                on_change = lambda: WidgetsV2.set_wn,
+                                width="100%",
+                            ),
+                            rx.text("Widget Length"),
+                            rx.segmented_control.root(
+                                rx.foreach(
+                                    Setting.wprx,
+                                    lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                                ),
+                                on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
+                                value= widget["length"].to(str),
+                                width="100%",
+                            ),
+                        ),
+                        width="25vw",
+                        height="50vh",
+                    ),
+                ),
+                space(),
                 rx.icon('trash', width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1.0}, on_click=lambda:Dashboard.delete_widget(widget["id"])),
                 align="center",
                 width="100%",
@@ -161,7 +268,7 @@ def checklist_widget(widget) -> rx.Component:
             rx.hstack(
                 rx.input(
                     placeholder='Add tasks',
-                    value=WidgetsV2.task,  # TODO MERGEABLE WIDGETS
+                    value=WidgetsV2.task,  
                     on_change=lambda : WidgetsV2.set_task, 
                     on_key_down= lambda key: rx.cond(
                         key == "Enter",
@@ -187,215 +294,142 @@ def checklist_widget(widget) -> rx.Component:
                 flex="1",
                 width="100%"
             ),
-            height="100%",
-            spacing="0",
-                 padding="0.4cqw",
-            overflow="hidden",
-            width="100%",
-            aspect_ratio="1/1",
-            background_color= Setting.color["widgets"],
-            border_radius=Setting.smoothness
+            **props,
+            aspect_ratio=f"{widget["length"]} / 1",
+            padding="0.4cqh",
         ),
-        margin="0.2cqw"
+        overflow="hidden",
+        grid_column= f"span {widget["length"]}",
     )
 
 
 def terracd_widget(widget) -> rx.Component:
     size = 150
     time = widget["data00"][0]["diff"].split("|")
-    linked = rx.cond(
-        widget["mergeable"][0]["merged"] == "true",
-        True, False   
-    )
-    position = rx.cond(widget["mergeable"][0]["pos"] == "left", True, False)
-    mg = rx.cond(
-        linked,
-        f"0.2cqw {rx.cond(position, "0.2cqw", "0px")} 0.2cqw {rx.cond(position, "0px", "0.2cqw")}",
-        "0.2cqw",
-    )
-    rd = rx.cond(
-        linked,
-        f"{rx.cond(position, "0px", Setting.smoothness)} {rx.cond(position, Setting.smoothness, "0px")} {rx.cond(position, Setting.smoothness, "0px")} {rx.cond(position, "0px", Setting.smoothness)}",
-        Setting.smoothness
-    ),
+
     return rx.box(
-        rx.cond(
-            linked, # SEPARATED for Easier reading, but less efficient, more identical code
-            rx.vstack(
-                rx.cond(
-                    position,
-                    rx.hstack(
-                        rx.image(
-                            src = rx.cond(
-                                linked,
-                                f"/lucide_icons/link_broken_{Setting.appearance}.svg",
-                                f"/lucide_icons/link_{Setting.appearance}.svg"
-                            ), 
+        rx.vstack(
+            rx.hstack(
+                rx.image(src=f"/lucide_icons/clock_fading_{Setting.appearance}.svg", width="1.45cqw"),
+                space(),
+                rx.heading(widget["name"], weight="bold", font_size="1.2cqw"),
+                rx.spacer(),
+                rx.dialog.root(
+                    rx.dialog.trigger(
+                        rx.icon(
+                            "settings", 
                             width="0.8cqw", 
                             height="auto", 
                             color=Setting.color["texts"], 
-                            opacity=0.5, 
-                            _hover={"opacity": 1},
-                            on_click=lambda: WidgetsV2.merge(widget["id"])
+                            opacity=0.5,
+                            _hover={"opacity" : 1},
+                            cursor="pointer"
                         ),
-                        align="center",
-                        justify="end",
-                        width="100%",
-                        height="1.6cqw"
                     ),
-                    rx.hstack(
-                        rx.image(src=f"/lucide_icons/clock_fading_{Setting.appearance}.svg", width="1.45cqw"),
-                        rx.heading("TERRA COUNTDOWN", weight="bold", font_size="1.2cqw"),
-                        height="1.6cqw"
+                    rx.dialog.content(
+                        rx.vstack(
+                            rx.hstack(
+                                rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
+                                rx.dialog.close(
+                                    rx.icon(
+                                        'save',
+                                        color=Setting.color["texts"],
+                                        height="16px",
+                                        width="auto",
+                                        opacity=0.6,
+                                        _hover={"opacity": 1},
+                                        on_click=WidgetsV2.apply_wn(widget["id"])
+                                    ),
+                                    space(),
+                                    rx.icon(
+                                        'x',
+                                        color=Setting.color["texts"],
+                                        height="16px",
+                                        width="auto",
+                                        opacity=0.6,
+                                        _hover={"opacity" : 1},
+                                    ),
+
+                                ),
+                                align="center",
+                                justify="between",
+                                width="100%",
+                            ),
+                            rx.text("Name"),
+                            rx.input(
+                                placeholder = widget["name"],
+                                value = WidgetsV2.wn,
+                                on_change = lambda: WidgetsV2.set_wn,
+                                width="100%",
+                            ),
+                            rx.text("Widget Length"),
+                            rx.segmented_control.root(
+                                rx.foreach(
+                                    Setting.wprx,
+                                    lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                                ),
+                                on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
+                                value= widget["length"].to(str),
+                                width="100%",
+                            ),
+                        ),
+                        width="25vw",
+                        height="50vh",
                     ),
                 ),
-                rx.cond(
-                    position,
-                    rx.center(
-                        rx.hstack(
-                            rx.vstack(
-                                FDcomponents.circle_progress(time[2].to(float)/60, size, time[2]), 
-                                rx.box(width="0.2cqw", height="0.2cqw"),
-                                rx.text("Minutes", font_size="0.8cqw"), 
-                                align="center", 
-                                spacing="0",
-                            ),
-                            rx.box(width="2.5cqw", height="1px"),
-                            rx.vstack(
-                                FDcomponents.circle_progress(time[3].to(float)/60, size, time[3]), 
-                                rx.box(width="0.4cqw", height="0.2cqw"),
-                                rx.text("Seconds", font_size="0.8cqw"), 
-                                align="center", 
-                                spacing="0",
-                            ),
-                            width="100%",
-                            spacing="0",
-                            height="100%",
-                            align="center",
-                            justify_content="center",
-                        ),
-                        
-                        min_height="0",
-                        flex="1",
-                        width="100%"
-                    ),
-                    rx.center(
-                        rx.hstack(
-                            rx.vstack(
-                                FDcomponents.circle_progress(time[0].to(float)/6, size, time[0]), 
-                                rx.box(width="0.4cqw", height="0.2cqw"),
-                                rx.text("Days", font_size="0.8cqw"), 
-                                align="center", 
-                                spacing="0",
-                            ),
-                            rx.box(width="2.5cqw", height="1px"),
-                            rx.vstack(
-                                FDcomponents.circle_progress(time[1].to(float)/24, size, time[1]), 
-                                rx.box(width="0.4cqw", height="0.2cqw"),
-                                rx.text("Hours", font_size="0.8cqw"), 
-                                align="center", 
-                                spacing="0",
-                            ),
-                            width="100%",
-                            spacing="0",
-                            height="100%",
-                            align="center",
-                            justify_content="center",
-                        ),
-                        min_height="0",
-                        width="100%",
-                        flex="1",
-                    ),
-                ),
-                height="21.2cqw",
+                space(),
+                rx.icon('trash', width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"])),
                 spacing="0",
-                padding="0.4cqw",
+                align="center",
                 width="100%",
-                background_color=Setting.color["widgets"],
-                border_radius=rd,
+                height="1.6cqw",
             ),
-            rx.vstack(
-                rx.hstack(
-                    rx.image(src=f"/lucide_icons/clock_fading_{Setting.appearance}.svg", width="1.45cqw"),
-                    rx.heading("TERRA COUNTDOWN", weight="bold", font_size="1.2cqw"),
-                    rx.spacer(),
-                    
-                    rx.image(
-                        src = rx.cond(
-                            linked,
-                            f"/lucide_icons/link_broken_{Setting.appearance}.svg",
-                            f"/lucide_icons/link_{Setting.appearance}.svg"
-                        ), 
-                        width="0.8cqw", 
-                        height="auto", 
-                        color=Setting.color["texts"], 
-                        opacity=0.5, 
-                        _hover={"opacity": 1},
-                        on_click=lambda: WidgetsV2.merge(widget["id"])
-                    ),
-                    rx.icon('trash', width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"])),
-                    spacing="2",
-                    align="center",
-                    width="100%",
-                    height="1.6cqw",
-                ),
-                rx.box(width="0.4cqw", height="0.4cqw"),
-                rx.center(
+            rx.box(width="0.4cqw", height="0.4cqw"),
+            rx.center(
+                rx.grid(
                     rx.vstack(
-                        rx.hstack(
-                            rx.vstack(
-                                FDcomponents.circle_progress(time[0].to(float)/6, size, time[0]), 
-                                rx.box(width="0.4cqw", height="0.2cqw"),
-                                rx.text("Days", font_size="0.8cqw"), 
-                                align="center", 
-                                spacing="0",
-                            ),
-                            rx.box(width="0.4cqw", height="1px"),
-                            rx.vstack(
-                                FDcomponents.circle_progress(time[1].to(float)/24, size, time[1]), 
-                                rx.box(width="0.4cqw", height="0.2cqw"),
-                                rx.text("Hours", font_size="0.8cqw"), 
-                                align="center", 
-                                spacing="0",
-                            ),
-                            width="100%",
-                            spacing="0"
-                        ),
-                        rx.box(width="0.4cqw", height="0.2cqw"),
-                        rx.hstack(
-                            rx.vstack(
-                                FDcomponents.circle_progress(time[2].to(float)/60, size, time[2]), 
-                                rx.box(width="0.2cqw", height="0.2cqw"),
-                                rx.text("Minutes", font_size="0.8cqw"), 
-                                align="center", 
-                                spacing="0",
-                            ),
-                            rx.box(width="0.2cqw", height="1px"),
-                            rx.vstack(
-                                FDcomponents.circle_progress(time[3].to(float)/60, size, time[3]), 
-                                rx.box(width="0.4cqw", height="0.2cqw"),
-                                rx.text("Seconds", font_size="0.8cqw"), 
-                                align="center", 
-                                spacing="0",
-                            ),
-                            width="100%",
-                            spacing="0"
-                        ),
-                        justify_content="center",
-                        align_items="center",
-                        spacing="0"
+                        FDcomponents.circle_progress(time[0].to(float)/6, size, time[0]), 
+                        rx.box(height="0.15cqw"),
+                        rx.text("Days", font_size="0.8cqw"), 
+                        align="center", 
+                        spacing="0",
                     ),
-                    min_height = 0,
-                    width="100%",
+                    rx.vstack(
+                        FDcomponents.circle_progress(time[1].to(float)/24, size, time[1]), 
+                        rx.box(height="0.15cqw"),
+                        rx.text("Hours", font_size="0.8cqw"), 
+                        align="center", 
+                        spacing="0",
+                    ),
+                     rx.vstack(
+                        FDcomponents.circle_progress(time[2].to(float)/60, size, time[2]), 
+                        rx.box(height="0.15cqw"),
+                        rx.text("Minutes", font_size="0.8cqw"), 
+                        align="center", 
+                        spacing="0",
+                    ),
+                    rx.vstack(
+                        FDcomponents.circle_progress(time[3].to(float)/60, size, time[3]), 
+                        rx.box(height="0.15cqw"),
+                        rx.text("Seconds", font_size="0.8cqw"), 
+                        align="center", 
+                        spacing="0",
+                    ),
+                    columns=rx.cond(
+                        widget["length"] == 1,
+                        "2",
+                        "4"
+                    ),
+                    gap=f"{1.8*widget["length"]}cqw",
                 ),
-                spacing="0",
-                padding="0.4cqw",
-                overflow="hidden",
+                min_height = 0,
                 width="100%",
-                height="100%",
-                background_color=Setting.color["widgets"],
-                border_radius=rd
+                flex="1",
             ),
+            **props,
+            aspect_ratio=f"{widget["length"]} / 1",
+            padding= "0.4cqh",
         ),
-        margin=mg,  
+        overflow="hidden",
+        grid_column= f"span {widget["length"]}"
     )

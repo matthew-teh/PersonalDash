@@ -13,7 +13,7 @@ class widgetData(TypedDict):
     data01: str
     data02: str
     data03: float
-    mergeable: list[dict[str, str]]
+    length: int
 
 class widgetStore(TypedDict):
     name: str
@@ -51,6 +51,10 @@ class Setting(rx.State):
     widget_per_row: str = "4"
     interval = "60000"
 
+    @rx.var
+    def wprx(self) -> list[int]:
+        return list(range(1, int(self.widget_per_row) + 1))
+    
     appearance: Literal['dark', 'inherit', 'light'] = "dark"
     theme = ["gray", "mauve", "sage", "olive", "sand", "tomato", "red", "ruby", "crimson", "pink", "plum", "purple", "violet",
         "iris", "indigo", "blue", "cyan", "teal", "jade", "green", "grass", "bronze", "gold", "brown", "orange", "amber", "yellow", "lime",
@@ -241,7 +245,7 @@ class Dashboard(rx.State): # Handle sidebar and widgets adding, removing.
                         "data01": new_widget["designed_data01"],
                         "data02": new_widget["designed_data02"],
                         "data03": new_widget["designed_data03"],
-                        "mergeable": [{"pos" : "", "merged": "false"}]
+                        "length" : 1
                     })
                     if "v1" in new_widget["designed_type"]:
                         v1 = await self.get_state(WidgetsV1)
@@ -459,7 +463,7 @@ class WidgetsV1(Dashboard):
 class WidgetsV2(Dashboard): 
 
     @rx.event
-    async def update_widget(self, widget_id):
+    async def update_widget(self, widget_id: str):
         for widget in self.widgets:
             if widget["id"] != widget_id:
                 continue
@@ -485,6 +489,18 @@ class WidgetsV2(Dashboard):
     def set_wn(self, value):
         self.wn = value
 
+    @rx.event
+    def apply_wn(self, id):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                if self.wn:
+                    widget["name"] = self.wn
+    @rx.event
+    def set_length(self, id, value):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                widget["length"] = int(value)
+
     # Crypto SPECIFIC
     currency: str = ""
     @rx.event
@@ -502,8 +518,16 @@ class WidgetsV2(Dashboard):
                 if self.wn:
                     widget["name"] = self.wn
                 self.currency, self.wn = "", ""
+        yield rx.toast.success("Settings saved !")
         yield type(self).sync_up_cloud
 
+    @rx.event
+    def set_cinterval(self, id, val):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                if isinstance(val, str):
+                    widget["data02"] = val
+                    yield type(self).update_widget(id)
     # Checklist SPECIFIC
     task: str = ""
     @rx.event
@@ -546,58 +570,9 @@ class WidgetsV2(Dashboard):
                         elif task["status"] == "incomplete":
                             task["status"] = "completed"
         yield type(self).sync_up_cloud
-    # mergeable
-    @rx.event
-    def check_mergeable(self):
-        i = 0
-        print("Called")
-        for widget in self.widgets:
-            if 'v2' not in widget["type"]:
-                continue
-            if 'terracd_v2' != widget["type"]:
-                continue
 
 
-            if i != 0: # Not at start
-                if widget["type"] == self.widgets[i-1]["type"]:
 
-                    widget["mergeable"][0]["pos"] = "left"
-            if i != len(self.widgets) - 1: # Not at end
-                if widget["type"] == self.widgets[i+1]["type"]:
-
-                    widget["mergeable"][0]["pos"] = "right" # MERGE WITH X , NOT MERGED POS.
-                    
-            i += 1
-        print("Done")
-
-    @rx.event
-    def merge(self, widget_id):
-        self.check_mergeable()
-        i = 0
-        for widget in self.widgets:
-            if widget["id"] != widget_id:
-                i += 1
-                continue
-
-            if widget["mergeable"][0]["pos"] == "right" : # PRIMARY
-                if widget["mergeable"][0]["merged"] == "false":  # UNMERGED
-                    widget["mergeable"][0]["merged"] = "true"
-                    self.widgets[i + 1]["mergeable"][0]["merged"] = "true"
-
-                elif widget["mergeable"][0]["merged"] == "true":
-                    widget["mergeable"][0]["merged"] = "false"
-                    self.widgets[i + 1]["mergeable"][0]["merged"] = "false"
-
-            if widget["mergeable"][0]["pos"] == "left" : # PRIMARY
-                print("Trigger left")
-                if widget["mergeable"][0]["merged"] == "false":  # UNMERGED
-                    widget["mergeable"][0]["merged"] = "true"
-                    self.widgets[i - 1]["mergeable"][0]["merged"] = "true"
-
-                elif widget["mergeable"][0]["merged"] == "true":
-                    widget["mergeable"][0]["merged"] = "false"
-                    self.widgets[i - 1]["mergeable"][0]["merged"] = "false"
-            i += 1
 
 starttime = time.time()
 class System(rx.State):

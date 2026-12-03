@@ -248,8 +248,7 @@ def widget(name: str, type:str, image:str="", desc: str="", available: bool=Fals
     )
 
 def render_widget(item: dict) -> rx.Component:
-    return rx.box(
-        rx.match(
+    return rx.match(
             item["type"].lower(),
             ("crypto_v1", FDwidgetsV1.crypto_widget(item)),
             ("weather_v1", FDwidgetsV1.weather_widget(item)),
@@ -261,8 +260,7 @@ def render_widget(item: dict) -> rx.Component:
             ("checklist_v2", FDwidgetsV2.checklist_widget(item)),
             ("terracd_v2", FDwidgetsV2.terracd_widget(item)),
             rx.box(),   
-        ),
-    )
+    ) #type:ignore
 # ---- WIDGETS ENDS
 
 def show_devices(device: list):
