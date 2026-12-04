@@ -1,5 +1,9 @@
 ## How to run locally (Linux only)
 
+
+** FlexDash V7**
+- FlexDash V7 isnt fully supported for self hosting, it will combine with V8 and support self hosting together.
+
 **Docker compose, for FlexDash Latest (V6)** 
 1. Install docker. If you haven't, visit [Docker Desktop Installation](https://docs.docker.com/desktop/)
 2. Download docker-compose.yml at release page 

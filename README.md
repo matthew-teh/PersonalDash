@@ -11,8 +11,11 @@ A website built with **Python Reflex**, includes daily needed widget. ( Formerly
 - **Terra countdown** - Shows how much hours you have left to code and ship, now with Two Versions
 - **Checklist** - A widget allows you to add tasks, mark as done, delete
 
+## Coming Soon
+- **Kanban Board** - A japanese styled board that motivates and make efficient task management.
+
 ## Versions
-- FlexDash V7 , In Development.
+- FlexDash V7 , Released [Website Link](https://v7.flexdasboard.xyz/)
 - FlexDash V6 , Released [Website Link](https://flexdasboard.xyz/)
 - FlexDash V5 , Released
 - FlexDash V4 , Released

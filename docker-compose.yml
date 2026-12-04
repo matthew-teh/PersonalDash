@@ -38,4 +38,4 @@ volumes:
 
 networks:
   default:
-    name: FlexDash_Net
+    name: FlexDashV7_Net

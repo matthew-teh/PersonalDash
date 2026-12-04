@@ -259,6 +259,7 @@ def render_widget(item: dict) -> rx.Component:
             ("crypto_v2", FDwidgetsV2.crypto_widget(item)),
             ("checklist_v2", FDwidgetsV2.checklist_widget(item)),
             ("terracd_v2", FDwidgetsV2.terracd_widget(item)),
+            ("kanban_v2", FDwidgetsV2.kanban_widget(item)),
             rx.box(),   
     ) #type:ignore
 # ---- WIDGETS ENDS

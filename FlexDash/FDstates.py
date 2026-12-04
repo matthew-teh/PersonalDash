@@ -495,6 +495,12 @@ class WidgetsV2(Dashboard):
             if widget["id"] == id:
                 if self.wn:
                     widget["name"] = self.wn
+                    yield rx.toast.success("Name Changed")
+                    yield type(self).clear_wn
+    @rx.event
+    def clear_wn(self):
+        self.wn = ""
+
     @rx.event
     def set_length(self, id, value):
         for widget in self.widgets:
@@ -571,7 +577,13 @@ class WidgetsV2(Dashboard):
                             task["status"] = "completed"
         yield type(self).sync_up_cloud
 
+    # Kanban Specific
+    k_task = ""
+    def e_ktask(self, value):
+        self.ktask = value
 
+    def c_ktask(self):
+        self.kstask = ""
 
 
 starttime = time.time()
@@ -620,7 +632,7 @@ class Landing(rx.State):
         "data01": "BTCUSDT",
         "data02": "15m",
         "data03": 0.00,
-        "mergeable" : [],
+        "length": 1
     }
 
     crypto_name, crypto_currency = "", ""

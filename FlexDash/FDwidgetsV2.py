@@ -24,7 +24,7 @@ def crypto_widget(widget) -> rx.Component:
                     rx.image(
                         src=f"/crypto_icons/{widget["data01"].replace("USDT", "").lower()}.png",
                         alt="",
-                        width="1.4cqw" # 24PX = 1.2 cqw
+                        width="1.45cqw" # 24PX = 1.2 cqw
                     ),
                     space(),
                     rx.heading(f"{widget["name"].split(" ")[0]}", font_size="1.2cqw"),
@@ -102,6 +102,7 @@ def crypto_widget(widget) -> rx.Component:
                             padding="16px",
                             height="50vh",
                         ),
+                        on_open_change= lambda: WidgetsV2.clear_wn,
                     ),
                     space(),
                     rx.icon("trash", width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1.0}, on_click=lambda: Dashboard.delete_widget(widget["id"])),
@@ -256,6 +257,7 @@ def checklist_widget(widget) -> rx.Component:
                         width="25vw",
                         height="50vh",
                     ),
+                    on_open_change= lambda: WidgetsV2.clear_wn,
                 ),
                 space(),
                 rx.icon('trash', width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1.0}, on_click=lambda:Dashboard.delete_widget(widget["id"])),
@@ -376,6 +378,7 @@ def terracd_widget(widget) -> rx.Component:
                         width="25vw",
                         height="50vh",
                     ),
+                    on_open_change= lambda: WidgetsV2.clear_wn
                 ),
                 space(),
                 rx.icon('trash', width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"])),
@@ -433,3 +436,202 @@ def terracd_widget(widget) -> rx.Component:
         overflow="hidden",
         grid_column= f"span {widget["length"]}"
     )
+
+def kanban_widget(widget) -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            rx.hstack(
+                rx.icon('table-properties', width="1.45cqw", height="1.45cqw"),
+                space(),
+                rx.heading(widget["name"], font_size="1.2cqw"),
+                rx.spacer(),
+                rx.dialog.root(
+                    rx.dialog.trigger(
+                        rx.icon("settings", width="0.8cqw", height="auto", color=Setting.color["texts"],opacity=0.5,
+                        background_color="transparent",
+                        padding="0",
+                        cursor="pointer",
+                        _hover={"opacity": 1}),
+                    ),
+                    rx.dialog.content(
+                        rx.vstack(
+                            rx.hstack(
+                                rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
+                                rx.dialog.close(
+                                    rx.icon(
+                                        'save',
+                                        color=Setting.color["texts"],
+                                        height="16px",
+                                        width="auto",
+                                        opacity=0.6,
+                                        _hover={"opacity": 1},
+                                        on_click=WidgetsV2.apply_wn(widget["id"])
+                                    ),
+                                    space(),
+                                    rx.icon(
+                                        'x',
+                                        color=Setting.color["texts"],
+                                        height="16px",
+                                        width="auto",
+                                        opacity=0.6,
+                                        _hover={"opacity" : 1},
+                                    ),
+
+                                ),
+                                align="center",
+                                justify="between",
+                                width="100%",
+                            ),
+                            rx.text("Name"),
+                            rx.input(
+                                placeholder = widget["name"],
+                                value = WidgetsV2.wn,
+                                on_change = lambda: WidgetsV2.set_wn,
+                                width="100%",
+                            ),
+                            rx.text("Widget Length"),
+                            rx.segmented_control.root(
+                                rx.foreach(
+                                    Setting.wprx,
+                                    lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                                ),
+                                on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
+                                value= widget["length"].to(str),
+                                width="100%",
+                            ),
+                        ),
+                        width="25vw",
+                        height="50vh",
+                    ),
+                    on_open_change= lambda: WidgetsV2.clear_wn,
+                ),
+                space(),
+                rx.icon("trash", width="0.8cqw", height="auto", color=Setting.color["texts"], opacity=0.6, _hover={"opacity": 1}, on_click=lambda: Dashboard.delete_widget(widget["id"])),
+                width="100%",
+                spacing="0",
+                align="center",
+            ), # format : data00 {"tasks": "bleh bleh", "status" : "done"}
+            space(),
+            rx.hstack(
+                rx.vstack(
+                    rx.text("To Do"),
+                    rx.spacer(),
+                    rx.popover.root(
+                        rx.popover.trigger(
+                            rx.icon('plus', width="100%", justify="center", opacity=0.5, _hover={"opacity": 1}),
+                        ),
+                        rx.popover.content(
+                            rx.vstack(
+                                rx.hstack(
+                                    rx.text("Add tasks"),
+                                    rx.popover.close(
+                                        rx.icon(
+                                            'x',
+                                            opacity=0.5,
+                                            _hover={"opacity": 1},
+                                        ),
+                                    ),
+                                    width="100%", 
+                                    justify="between",
+                                    align="center",
+                                ),
+                                rx.input(
+                                    placeholder="Housechores",      
+                                ),
+                            ),
+                        ),
+                    ),
+                    width="32.8%",
+                    height="100%",
+                    align="center",
+                    justify="center",
+                ),
+                rx.hstack(
+                    rx.separator(height="90%", orientation="vertical"),
+                    align="center",
+                    height="100%",
+                    width="1%",
+                ),
+                rx.vstack(
+                    rx.text("Doing"),
+                    rx.spacer(),
+                    rx.popover.root(
+                        rx.popover.trigger(
+                            rx.icon('plus', width="100%", justify="center", opacity=0.5, _hover={"opacity": 1}),
+                        ),
+                        rx.popover.content(
+                            rx.vstack(
+                                rx.hstack(
+                                    rx.text("Add tasks"),
+                                    rx.popover.close(
+                                        rx.icon(
+                                            'x',
+                                            opacity=0.5,
+                                            _hover={"opacity": 1},
+                                        ),
+                                    ),
+                                    width="100%", 
+                                    justify="between",
+                                    align="center",
+                                ),
+                                rx.input(
+                                    placeholder="Housechores",      
+                                ),
+                            ),
+                        ),
+                    ),
+                    width="32.8%",
+                    height="100%",
+                    align="center",
+                    justify="center",
+                ),
+                rx.hstack(
+                    rx.separator(height="90%", orientation="vertical"),
+                    align="center",
+                    height="100%",
+                    width="1%",
+                ),  
+                rx.vstack(
+                    rx.text("Completed"),
+                    rx.spacer(),
+                    rx.popover.root(
+                        rx.popover.trigger(
+                            rx.icon('plus', width="100%", justify="center", opacity=0.5, _hover={"opacity": 1}),
+                        ),
+                        rx.popover.content(
+                            rx.vstack(
+                                rx.hstack(
+                                    rx.text("Add tasks"),
+                                    rx.popover.close(
+                                        rx.icon(
+                                            'x',
+                                            opacity=0.5,
+                                            _hover={"opacity": 1},
+                                        ),
+                                    ),
+                                    width="100%", 
+                                    justify="between",
+                                    align="center",
+                                ),
+                                rx.input(
+                                    placeholder="Housechores",      
+                                ),
+                            ),
+                        ),
+                    ),
+                    width="32.8%",
+                    height="100%",
+                    justify="center",
+                    align="center",
+                ),
+                min_height=0,
+                flex="1",
+                width="100%",   
+            ),
+            **props,
+            aspect_ratio=f"{widget["length"]} / 1",
+            padding="0.4cqh",
+        ),
+        overflow="hidden",
+        grid_column=f"span {widget["length"]}"
+    ) # kanban widget is coming soon.
