@@ -591,30 +591,34 @@ class WidgetsV2(Dashboard):
                 widget["data00"].append({
                     "task" : self.ktask,
                     "section" : section,
-                    "id" : id
+                    "id" : id,
+                    "uuid" : str(uuid.uuid4())
                 })
                 yield type(self).c_ktask
+        yield type(self).sync_up_cloud
 
     k_hover = ""
-    def s_hover(self, task = ""):
-        self.k_hover = task
+    def s_hover(self, uuid = ""):
+        self.k_hover = uuid
 
-    def move_ktask(self, dest, name, id):
+    def move_ktask(self, dest, uuid, id):
         for widget in self.widgets:
             if widget["id"] == id:
                 for data in widget["data00"]:
-                    if data["task"] == name:
+                    if data["uuid"] == uuid:
                         data["section"] = dest
+                        self.k_hover = ""
                         break
+        yield type(self).sync_up_cloud
 
-    def delete_ktask(self, name, id):
+    def delete_ktask(self, uuid, id):
         for widget in self.widgets:
             if widget["id"] == id:
                 widget["data00"] = [
-                    data for data in widget["data00"] if data["task"] != name
+                    data for data in widget["data00"] if data["uuid"] != uuid
                 ]
                 break
-
+        yield type(self).sync_up_cloud
 
 starttime = time.time()
 class System(rx.State):

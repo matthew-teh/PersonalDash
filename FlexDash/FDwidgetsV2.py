@@ -438,13 +438,10 @@ def terracd_widget(widget) -> rx.Component:
     )
 
 def kanban_widget(widget) -> rx.Component:
-    wix = widget["id"] 
-    return rx.box(
+    return rx.box( # rx.scoll_area tasks
         rx.vstack(
             rx.hstack(
-                rx.icon('table-properties', width="1.45cqw", height="1.45cqw"),
-                space(),
-                rx.heading(widget["name"], font_size="1.2cqw"),
+                rx.heading(widget["name"]),
                 rx.spacer(),
                 rx.dialog.root(
                     rx.dialog.trigger(
@@ -511,28 +508,49 @@ def kanban_widget(widget) -> rx.Component:
                 width="100%",
                 spacing="0",
                 align="center",
-            ), # format : data00 {"task": "bleh bleh", "section" : "todo/doing/completed"}
-            space(),
+            ),
             rx.hstack(
                 rx.vstack(
                     rx.text("To Do"),
-                    rx.foreach(
-                        widget["data00"],
-                        lambda item: rx.cond(
-                            item["section"] == "todo",
-                            rx.box(
-                                rx.text(
-                                    item["task"], 
-                                    color=Setting.color["texts"], 
-                                    font_size="16px",
+                    rx.scroll_area(
+                        rx.foreach(
+                            widget["data00"],
+                            lambda item: rx.cond(
+                                item["section"] == "todo",
+                                rx.hstack( 
+                                    rx.vstack(
+                                        rx.text(
+                                            item["task"],
+                                            color= Setting.color["texts"],
+                                            font_size="16px",
+                                        ),
+                                        width="100%",
+                                        flex="1",
+                                        min_width="0",
+                                        align="stretch",
+                                    ),
+                                    rx.hstack(
+                                        rx.icon('arrow_right', height=20, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease", cursor="pointer", on_click= lambda: WidgetsV2.move_ktask("doing", item["uuid"], item["id"])),
+                                        align="center",
+                                        justify="center",
+                                        width=rx.cond(item["uuid"] == WidgetsV2.k_hover, "22px", "0px"),
+                                        opacity=rx.cond(item["uuid"] == WidgetsV2.k_hover, 1, 0),
+                                        height="100%",
+                                        transition="all 0.3s ease",
+                                        spacing="0",
+                                    ),
+                                    padding="8px",
+                                    width="100%",
+                                    border="1px solid rgba(255, 255, 255, 0.1)",
+                                    border_radius="8px",
+                                    margin="0px 0px 4px 0px",
+                                    on_mouse_over=WidgetsV2.s_hover(item["uuid"]),
+                                    on_mouse_out=WidgetsV2.s_hover(),
+                                    spacing="1",
+                                    
                                 ),
-                                padding="8px",
-                                width="100%",
-                                border= "1px solid rgba(255, 255, 255, 0.1)",
-                                border_radius="8px",
-                                margin="0px 0px 4px 0px",
+                                rx.fragment(),
                             ),
-                            rx.fragment(),
                         ),
                     ),
                     rx.spacer(),
@@ -547,7 +565,7 @@ def kanban_widget(widget) -> rx.Component:
                                     rx.popover.close(
                                         rx.hstack(
                                             rx.icon(
-                                                'x',
+                                               'x',
                                                 size=20,
                                                 opacity=0.5,
                                                 _hover={"opacity": 1},
@@ -574,11 +592,15 @@ def kanban_widget(widget) -> rx.Component:
                                     value = WidgetsV2.ktask,
                                     on_change = lambda: WidgetsV2.e_ktask,
                                     width="100%",
+                                    on_key_down= lambda key: rx.cond(
+                                        key == "Enter",
+                                        WidgetsV2.a_ktask("todo", widget["id"]),
+                                        None,
+                                    ),
                                 ),
                             ),
                             on_interact_outside= lambda: WidgetsV2.c_ktask
                         ),
-                        
                     ),
                     width="32.2%",
                     height="100%",
@@ -587,7 +609,7 @@ def kanban_widget(widget) -> rx.Component:
                     spacing="0",
                 ),
                 rx.hstack(
-                    rx.separator(height="90%", orientation="vertical"),
+                    rx.separator(height="95%", orientation="vertical"),
                     align="center",
                     justify="center",
                     height="100%",
@@ -595,23 +617,54 @@ def kanban_widget(widget) -> rx.Component:
                 ),
                 rx.vstack(
                     rx.text("Doing"),
-                    rx.foreach(
-                        widget["data00"],
-                        lambda item: rx.cond(
-                            item["section"] == "doing",
-                            rx.box(
-                                rx.text(
-                                    item["task"],
-                                    color=Setting.color["texts"],
-                                    font_size="16px",
+                    rx.scroll_area(
+                        rx.foreach(
+                            widget["data00"],
+                            lambda item: rx.cond(
+                                item["section"] == "doing",
+                                rx.hstack( # Copied
+                                    rx.hstack(
+                                        rx.icon('arrow_left', height=20, opacity= 0.5, _hover={"opacity": 1}, transition="all 0.3s ease", cursor="pointer", on_click=lambda: WidgetsV2.move_ktask("todo",item["uuid"], item["id"])),
+                                        align="center",
+                                        justify="center",
+                                        width=rx.cond(item["uuid"] == WidgetsV2.k_hover, "22px", "0px"),
+                                        opacity= rx.cond(item["uuid"] == WidgetsV2.k_hover, 1, 0),
+                                        height="100%",
+                                        transition = "all 0.3s ease",
+                                        spacing="0",
+                                    ),
+                                    rx.vstack(
+                                        rx.text(
+                                            item["task"],
+                                            color= Setting.color["texts"],
+                                            font_size="16px",
+                                        ),
+                                        width="100%",
+                                        flex="1",
+                                        min_width="0",
+                                        align="stretch",
+                                    ),
+                                    rx.hstack(
+                                        rx.icon('arrow_right', height=20, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease", cursor="pointer", on_click= lambda: WidgetsV2.move_ktask("completed", item["uuid"], item["id"])),
+                                        align="center",
+                                        justify="center",
+                                        width=rx.cond(item["uuid"] == WidgetsV2.k_hover, "22px", "0px"),
+                                        opacity=rx.cond(item["uuid"] == WidgetsV2.k_hover, 1, 0),
+                                        height="100%",
+                                        transition="all 0.3s ease",
+                                        spacing="0",
+                                    ),
+                                    padding="8px",
+                                    width="100%",
+                                    border="1px solid rgba(255, 255, 255, 0.1)",
+                                    border_radius="8px",
+                                    margin="0px 0px 4px 0px",
+                                    on_mouse_over=WidgetsV2.s_hover(item["uuid"]),
+                                    on_mouse_out=WidgetsV2.s_hover(),
+                                    spacing="1",
                                 ),
-                                padding="8px",
-                                width="100%",
-                                border="1px solid rgba(255, 255, 255, 0.1)",
-                                border_radius="8px",
-                                margin="0px 0px 4px 0px",
+                                rx.fragment(),
                             ),
-                            rx.fragment(),
                         ),
                     ),
                     rx.spacer(),
@@ -652,6 +705,11 @@ def kanban_widget(widget) -> rx.Component:
                                     value = WidgetsV2.ktask,
                                     on_change = lambda: WidgetsV2.e_ktask,
                                     width="100%", 
+                                    on_key_down = lambda key: rx.cond(
+                                        key == "Enter",
+                                        WidgetsV2.a_ktask("doing", widget["id"]),
+                                        None,
+                                    ),
                                 ),
                             ),
                         ),
@@ -670,54 +728,58 @@ def kanban_widget(widget) -> rx.Component:
                     width="1%",
                 ),  
                 rx.vstack(
-                    rx.text("Completed"),
-                    rx.foreach(
-                        widget["data00"],
-                        lambda item : rx.cond(
-                            item["section"] == "completed",
-                            rx.hstack(
+                    rx.hstack(
+                        rx.text("Completed"),
+                    ),
+                    rx.scroll_area(
+                        rx.foreach(
+                            widget["data00"],
+                            lambda item : rx.cond(
+                                item["section"] == "completed",
                                 rx.hstack(
-                                    rx.icon('arrow_left', height=20, opacity= 0.5, _hover={"opacity": 1}, transition="all 0.3s ease", cursor="pointer", on_click=lambda: WidgetsV2.move_ktask("doing",item["task"], item["id"])),
-                                    align="center",
-                                    justify="center",
-                                    width=rx.cond(item["task"] == WidgetsV2.k_hover, "22px", "0px"),
-                                    opacity= rx.cond(item["task"] == WidgetsV2.k_hover, 1, 0),
-                                    height="100%",
-                                    transition = "all 0.3s ease",
-                                    spacing="0",
-                                ),
-                                rx.vstack(
-                                    rx.text(
-                                        item["task"],
-                                        color= Setting.color["texts"],
-                                        font_size="16px",
+                                    rx.hstack(
+                                        rx.icon('arrow_left', height=20, opacity= 0.5, _hover={"opacity": 1}, transition="all 0.3s ease", cursor="pointer", on_click=lambda: WidgetsV2.move_ktask("doing",item["uuid"], item["id"])),
+                                        align="center",
+                                        justify="center",
+                                        width=rx.cond(item["uuid"] == WidgetsV2.k_hover, "22px", "0px"),
+                                        opacity= rx.cond(item["uuid"] == WidgetsV2.k_hover, 1, 0),
+                                        height="100%",
+                                        transition = "all 0.3s ease",
+                                        spacing="0",
                                     ),
+                                    rx.vstack(
+                                        rx.text(
+                                            item["task"],
+                                            color= Setting.color["texts"],
+                                            font_size="16px",
+                                        ),
+                                        width="100%",
+                                        flex="1",
+                                        min_width="0",
+                                        align="stretch",
+                                    ),
+                                    rx.hstack(
+                                        rx.icon('trash', height=18, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease", cursor="pointer", on_click= lambda: WidgetsV2.delete_ktask(item["uuid"], item["id"])),
+                                        align="center",
+                                        justify="center",
+                                        width=rx.cond(item["uuid"] == WidgetsV2.k_hover, "22px", "0px"),
+                                        opacity=rx.cond(item["uuid"] == WidgetsV2.k_hover, 1, 0),
+                                        height="100%",
+                                        transition="all 0.3s ease",
+                                        spacing="0",
+                                    ),
+                                    padding="8px",
                                     width="100%",
-                                    flex="1",
-                                    min_width="0",
-                                    align="stretch",
+                                    border="1px solid rgba(255, 255, 255, 0.1)",
+                                    border_radius="8px",
+                                    margin="0px 0px 4px 0px",
+                                    on_mouse_over=WidgetsV2.s_hover(item["uuid"]),
+                                    on_mouse_out=WidgetsV2.s_hover(),
+                                    spacing="1",
+                                    
                                 ),
-                                rx.hstack(
-                                    rx.icon('trash', height=18, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease", cursor="pointer", on_click= lambda: WidgetsV2.delete_ktask(item["task"], item["id"])),
-                                    align="center",
-                                    justify="center",
-                                    width=rx.cond(item["task"] == WidgetsV2.k_hover, "22px", "0px"),
-                                    opacity=rx.cond(item["task"] == WidgetsV2.k_hover, 1, 0),
-                                    height="100%",
-                                    transition="all 0.3s ease",
-                                    spacing="0",
-                                ),
-                                padding="8px",
-                                width="100%",
-                                border="1px solid rgba(255, 255, 255, 0.1)",
-                                border_radius="8px",
-                                margin="0px 0px 4px 0px",
-                                on_mouse_enter=WidgetsV2.s_hover(item["task"]),
-                                on_mouse_leave=WidgetsV2.s_hover(),
-                                spacing="1",
-                                
+                                rx.fragment(),
                             ),
-                            rx.fragment(),
                         ),
                     ),
                     rx.spacer(),
@@ -758,6 +820,11 @@ def kanban_widget(widget) -> rx.Component:
                                     value = WidgetsV2.ktask,
                                     on_change = lambda: WidgetsV2.e_ktask,
                                     width="100%",    
+                                    on_key_down = lambda key: rx.cond(
+                                        key == "Enter",
+                                        WidgetsV2.a_ktask("completed", widget["id"]),
+                                        None
+                                    ),
                                 ),
                             ),
                             on_interact_outside = lambda: WidgetsV2.c_ktask
