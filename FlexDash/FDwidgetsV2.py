@@ -438,6 +438,7 @@ def terracd_widget(widget) -> rx.Component:
     )
 
 def kanban_widget(widget) -> rx.Component:
+    wix = widget["id"] 
     return rx.box(
         rx.vstack(
             rx.hstack(
@@ -510,11 +511,30 @@ def kanban_widget(widget) -> rx.Component:
                 width="100%",
                 spacing="0",
                 align="center",
-            ), # format : data00 {"tasks": "bleh bleh", "status" : "done"}
+            ), # format : data00 {"task": "bleh bleh", "section" : "todo/doing/completed"}
             space(),
             rx.hstack(
                 rx.vstack(
                     rx.text("To Do"),
+                    rx.foreach(
+                        widget["data00"],
+                        lambda item: rx.cond(
+                            item["section"] == "todo",
+                            rx.box(
+                                rx.text(
+                                    item["task"], 
+                                    color=Setting.color["texts"], 
+                                    font_size="16px",
+                                ),
+                                padding="8px",
+                                width="100%",
+                                border= "1px solid rgba(255, 255, 255, 0.1)",
+                                border_radius="8px",
+                                margin="0px 0px 4px 0px",
+                            ),
+                            rx.fragment(),
+                        ),
+                    ),
                     rx.spacer(),
                     rx.popover.root(
                         rx.popover.trigger(
@@ -525,35 +545,75 @@ def kanban_widget(widget) -> rx.Component:
                                 rx.hstack(
                                     rx.text("Add tasks"),
                                     rx.popover.close(
-                                        rx.icon(
-                                            'x',
-                                            opacity=0.5,
-                                            _hover={"opacity": 1},
+                                        rx.hstack(
+                                            rx.icon(
+                                                'x',
+                                                size=20,
+                                                opacity=0.5,
+                                                _hover={"opacity": 1},
+                                                on_click = lambda: WidgetsV2.c_ktask
+                                            ),
+                                            rx.icon(
+                                                'check',
+                                                size=20,
+                                                opacity=0.5,
+                                                _hover={"opacity": 1},
+                                                on_click= WidgetsV2.a_ktask("todo", widget["id"]),
+                                            ),
+                                            spacing="1",
+                                            align="center"
                                         ),
                                     ),
+                                
                                     width="100%", 
                                     justify="between",
                                     align="center",
                                 ),
                                 rx.input(
-                                    placeholder="Housechores",      
+                                    placeholder="Housechores",  
+                                    value = WidgetsV2.ktask,
+                                    on_change = lambda: WidgetsV2.e_ktask,
+                                    width="100%",
                                 ),
                             ),
+                            on_interact_outside= lambda: WidgetsV2.c_ktask
                         ),
+                        
                     ),
-                    width="32.8%",
+                    width="32.2%",
                     height="100%",
                     align="center",
                     justify="center",
+                    spacing="0",
                 ),
                 rx.hstack(
                     rx.separator(height="90%", orientation="vertical"),
                     align="center",
+                    justify="center",
                     height="100%",
                     width="1%",
                 ),
                 rx.vstack(
                     rx.text("Doing"),
+                    rx.foreach(
+                        widget["data00"],
+                        lambda item: rx.cond(
+                            item["section"] == "doing",
+                            rx.box(
+                                rx.text(
+                                    item["task"],
+                                    color=Setting.color["texts"],
+                                    font_size="16px",
+                                ),
+                                padding="8px",
+                                width="100%",
+                                border="1px solid rgba(255, 255, 255, 0.1)",
+                                border_radius="8px",
+                                margin="0px 0px 4px 0px",
+                            ),
+                            rx.fragment(),
+                        ),
+                    ),
                     rx.spacer(),
                     rx.popover.root(
                         rx.popover.trigger(
@@ -564,10 +624,23 @@ def kanban_widget(widget) -> rx.Component:
                                 rx.hstack(
                                     rx.text("Add tasks"),
                                     rx.popover.close(
-                                        rx.icon(
-                                            'x',
-                                            opacity=0.5,
-                                            _hover={"opacity": 1},
+                                        rx.hstack(
+                                            rx.icon(
+                                                'x',
+                                                opacity=0.5,
+                                                size=20,
+                                                _hover={"opacity": 1},
+                                                on_click = lambda: WidgetsV2.c_ktask,
+                                            ),
+                                            rx.icon(
+                                                'check',
+                                                size=20,
+                                                opacity=0.5,
+                                                _hover={"opacity": 1},
+                                                on_click = WidgetsV2.a_ktask("doing", widget["id"]),
+                                            ),
+                                            spacing="1",
+                                            align="center",
                                         ),
                                     ),
                                     width="100%", 
@@ -575,24 +648,78 @@ def kanban_widget(widget) -> rx.Component:
                                     align="center",
                                 ),
                                 rx.input(
-                                    placeholder="Housechores",      
+                                    placeholder="Terraing",   
+                                    value = WidgetsV2.ktask,
+                                    on_change = lambda: WidgetsV2.e_ktask,
+                                    width="100%", 
                                 ),
                             ),
                         ),
                     ),
-                    width="32.8%",
+                    width="32.2%",
                     height="100%",
                     align="center",
                     justify="center",
+                    spacing="0",
                 ),
                 rx.hstack(
-                    rx.separator(height="90%", orientation="vertical"),
-                    align="center",
+                    rx.separator(height="95%", orientation="vertical"),
+                    align="center", 
+                    justify="center",
                     height="100%",
                     width="1%",
                 ),  
                 rx.vstack(
                     rx.text("Completed"),
+                    rx.foreach(
+                        widget["data00"],
+                        lambda item : rx.cond(
+                            item["section"] == "completed",
+                            rx.hstack(
+                                rx.hstack(
+                                    rx.icon('arrow_left', height=20, opacity= 0.5, _hover={"opacity": 1}, transition="all 0.3s ease", cursor="pointer", on_click=lambda: WidgetsV2.move_ktask("doing",item["task"], item["id"])),
+                                    align="center",
+                                    justify="center",
+                                    width=rx.cond(item["task"] == WidgetsV2.k_hover, "22px", "0px"),
+                                    opacity= rx.cond(item["task"] == WidgetsV2.k_hover, 1, 0),
+                                    height="100%",
+                                    transition = "all 0.3s ease",
+                                    spacing="0",
+                                ),
+                                rx.vstack(
+                                    rx.text(
+                                        item["task"],
+                                        color= Setting.color["texts"],
+                                        font_size="16px",
+                                    ),
+                                    width="100%",
+                                    flex="1",
+                                    min_width="0",
+                                    align="stretch",
+                                ),
+                                rx.hstack(
+                                    rx.icon('trash', height=18, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease", cursor="pointer", on_click= lambda: WidgetsV2.delete_ktask(item["task"], item["id"])),
+                                    align="center",
+                                    justify="center",
+                                    width=rx.cond(item["task"] == WidgetsV2.k_hover, "22px", "0px"),
+                                    opacity=rx.cond(item["task"] == WidgetsV2.k_hover, 1, 0),
+                                    height="100%",
+                                    transition="all 0.3s ease",
+                                    spacing="0",
+                                ),
+                                padding="8px",
+                                width="100%",
+                                border="1px solid rgba(255, 255, 255, 0.1)",
+                                border_radius="8px",
+                                margin="0px 0px 4px 0px",
+                                on_mouse_enter=WidgetsV2.s_hover(item["task"]),
+                                on_mouse_leave=WidgetsV2.s_hover(),
+                                spacing="1",
+                                
+                            ),
+                            rx.fragment(),
+                        ),
+                    ),
                     rx.spacer(),
                     rx.popover.root(
                         rx.popover.trigger(
@@ -603,10 +730,23 @@ def kanban_widget(widget) -> rx.Component:
                                 rx.hstack(
                                     rx.text("Add tasks"),
                                     rx.popover.close(
-                                        rx.icon(
-                                            'x',
-                                            opacity=0.5,
-                                            _hover={"opacity": 1},
+                                        rx.hstack(
+                                            rx.icon(
+                                                'x',
+                                                opacity=0.5,
+                                                size=20,
+                                                _hover={"opacity": 1},
+                                                on_click = lambda: WidgetsV2.c_ktask,
+                                            ),
+                                            rx.icon(
+                                                'check',
+                                                size=20,
+                                                opacity=0.5,
+                                                _hover={"opacity": 1},
+                                                on_click= WidgetsV2.a_ktask("completed", widget["id"])
+                                            ),
+                                            spacing="1",
+                                            align="center",
                                         ),
                                     ),
                                     width="100%", 
@@ -614,19 +754,25 @@ def kanban_widget(widget) -> rx.Component:
                                     align="center",
                                 ),
                                 rx.input(
-                                    placeholder="Housechores",      
+                                    placeholder="Sleeping",  
+                                    value = WidgetsV2.ktask,
+                                    on_change = lambda: WidgetsV2.e_ktask,
+                                    width="100%",    
                                 ),
                             ),
+                            on_interact_outside = lambda: WidgetsV2.c_ktask
                         ),
                     ),
-                    width="32.8%",
+                    width="32.2%",
                     height="100%",
                     justify="center",
                     align="center",
+                    spacing="0"
                 ),
                 min_height=0,
                 flex="1",
-                width="100%",   
+                width="100%",  
+                spacing="1", 
             ),
             **props,
             aspect_ratio=f"{widget["length"]} / 1",

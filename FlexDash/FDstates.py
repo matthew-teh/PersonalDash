@@ -578,12 +578,42 @@ class WidgetsV2(Dashboard):
         yield type(self).sync_up_cloud
 
     # Kanban Specific
-    k_task = ""
+    ktask: str = ""
     def e_ktask(self, value):
         self.ktask = value
 
     def c_ktask(self):
-        self.kstask = ""
+        self.ktask = ""
+
+    def a_ktask(self, section, id):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                widget["data00"].append({
+                    "task" : self.ktask,
+                    "section" : section,
+                    "id" : id
+                })
+                yield type(self).c_ktask
+
+    k_hover = ""
+    def s_hover(self, task = ""):
+        self.k_hover = task
+
+    def move_ktask(self, dest, name, id):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                for data in widget["data00"]:
+                    if data["task"] == name:
+                        data["section"] = dest
+                        break
+
+    def delete_ktask(self, name, id):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                widget["data00"] = [
+                    data for data in widget["data00"] if data["task"] != name
+                ]
+                break
 
 
 starttime = time.time()

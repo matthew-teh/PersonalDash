@@ -316,7 +316,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "pytz", specifier = ">=2026.6" },
     { name = "redis", specifier = ">=7.4.1" },
-    { name = "reflex", specifier = "==0.9.13" },
+    { name = "reflex", specifier = "==0.10" },
     { name = "reflex-motion", specifier = ">=0.0.1" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "requests-cache", specifier = ">=1.3.3" },
@@ -739,7 +739,7 @@ wheels = [
 
 [[package]]
 name = "reflex"
-version = "0.9.13"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -769,14 +769,14 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "wrapt" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c1/3f/ff57a6892ef382ddd2ed94d41743e30f0dae164916f5ddcfb89bbaf2f318/reflex-0.9.13.tar.gz", hash = "sha256:7c84e846434f578d667ceba049cdb94a8b91996ab4e2f119b29e48bd5a6a5111", size = 261572, upload-time = "2026-10-09T01:14:05.263Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/9c/f36dc8571050b9ee0bb18f2ec79691f5a85f2c73571e0e1a1c2c6c67c357/reflex-0.10.0.tar.gz", hash = "sha256:dec47f9e71562803c65bcc9d389a208f63e5dcc3378b7be1656c9c8b75773a82", size = 266620, upload-time = "2026-10-08T22:51:27.345Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/26/04/ae64e8122ea873e8d6cfac282e1c91712e973651e3e4b38de733ee8ce56d/reflex-0.9.13-py3-none-any.whl", hash = "sha256:0f35f88290d8451558885e6f83ca05211147870f11b20cac1c760773d1200301", size = 305639, upload-time = "2026-10-09T01:14:03.785Z" },
+    { url = "https://files.pythonhosted.org/packages/03/88/471c241aaa771f1601e190c0a21fa8f39188a7f5e7e03ce9d27db42c23a7/reflex-0.10.0-py3-none-any.whl", hash = "sha256:1f65a1feee3e6ade6213c71f0622fa5e8d788e7b1faa766d7a5667505ec9eaa2", size = 308897, upload-time = "2026-10-08T22:51:25.637Z" },
 ]
 
 [[package]]
 name = "reflex-base"
-version = "0.9.13"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
@@ -784,9 +784,9 @@ dependencies = [
     { name = "rich" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ba/d1/28f1718effc9baf84df9a43e945b4772718a968a41d6d5fc564f86c60424/reflex_base-0.9.13.tar.gz", hash = "sha256:7a0c1389ec104b1ba414c2eba1cf84d902a78db8f270b3128c5235e4182f711d", size = 352771, upload-time = "2026-10-09T01:01:29.297Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e6/5b/e24ae5764e18f30f9e9e654448be88b1676496ce06f4a30bd9e643b35b6f/reflex_base-0.10.0.tar.gz", hash = "sha256:1d2b6a427c78a2b29b1f6f35b01bc830a998bc2a6281b2c040eb277231e31354", size = 373253, upload-time = "2026-10-08T22:10:38.513Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/17/ea/ebe9749a90d734bd59f67f4de526cec24f359bd1520ce05e5b9555aab60a/reflex_base-0.9.13-py3-none-any.whl", hash = "sha256:b4cb9d5bc0460753876544667e1473ee0549ddd9ce61c655c942070e05197141", size = 386598, upload-time = "2026-10-09T01:01:27.837Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/0c/f26cd898c2a839ca6cc51e1846ad58e2c27bebc5c78f4066addf6abfad7a/reflex_base-0.10.0-py3-none-any.whl", hash = "sha256:b3a5390a070fb7d3eeed1040d9cdb534180e4866bbb28fb8ede37f4a6080d660", size = 403252, upload-time = "2026-10-08T22:10:37.021Z" },
 ]
 
 [[package]]
@@ -805,7 +805,7 @@ httpx = [
 
 [[package]]
 name = "reflex-components-code"
-version = "0.9.6"
+version = "0.11.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
@@ -813,14 +813,14 @@ dependencies = [
     { name = "reflex-components-lucide" },
     { name = "reflex-components-radix" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0c/1a/63921348d4a5f735d6ab5743f5549e71c423afd1372a6c4f6753dada664f/reflex_components_code-0.9.6.tar.gz", hash = "sha256:c8e944f9116e0ef388afeaae8f6378fef8994e3935593f26525e8a17c1d86261", size = 20402, upload-time = "2026-09-22T00:50:40.435Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/24/cd/03fc91fc162a144c4180903614bb3656fd5f7dfc3e1dce373c2764020245/reflex_components_code-0.11.1.tar.gz", hash = "sha256:b04e2d2ebe1f2c9175653235f520268ae39370bc411c6b021cbc9206194f7e71", size = 21286, upload-time = "2026-12-10T15:38:52.481Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6f/55/c69152ba31ba2fc2b7420d02b8f2d97eb79456a29547a87b48df9ee4a188/reflex_components_code-0.9.6-py3-none-any.whl", hash = "sha256:7bdf0739584414b6f394645d81758c9c2910ff75a9aa27ae721d7975b61b972c", size = 24652, upload-time = "2026-09-22T00:50:39.123Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/60/195ea9b26f6cfb2690fcdd9042d9fc0e82f1f3702654025ff977ea6cbdd0/reflex_components_code-0.11.1-py3-none-any.whl", hash = "sha256:c6a76516074361536f7f530e4800ac5a1cddf564f8278a4e30b8701ab59daa2f", size = 24780, upload-time = "2026-12-10T15:38:51.505Z" },
 ]
 
 [[package]]
 name = "reflex-components-core"
-version = "0.9.10.post1"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "python-multipart" },
@@ -830,51 +830,51 @@ dependencies = [
     { name = "starlette" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/96/c1/58467f355e1ec8405768f7c373f2aa6934a4bea8f547470fc5753bc546b3/reflex_components_core-0.9.10.post1.tar.gz", hash = "sha256:b0e4797b56e3fbeb8b0b8d293c65b2bd60f7497c0b27603da0403605be923e5b", size = 112203, upload-time = "2026-09-22T02:43:59.824Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1e/0d/530fdd9c00450eb44b9c924c8b47f21007dc2e7015f9e944ba7fed3bde00/reflex_components_core-0.10.0.tar.gz", hash = "sha256:3cd46f92776a053f98cd92458b916a3b8a0ed68ff325354d3eab304c8df03d51", size = 113243, upload-time = "2026-10-08T22:30:50.543Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/03/ba/adc2ad850b160514d5c940064befc8568a29f98a26d57d134044e9e7da58/reflex_components_core-0.9.10.post1-py3-none-any.whl", hash = "sha256:fe77caa385f97a99775514c9f8514705d94258dbd85787e65c6b171190f4f6c2", size = 179140, upload-time = "2026-09-22T02:43:58.444Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/71/cd2548ec8f2497b1389c4d7389594443d3b38da34ad8cedb85487de12d9d/reflex_components_core-0.10.0-py3-none-any.whl", hash = "sha256:bbf1b242375cc81afffaeb46ccc30711caadb79464003d565b748d3b3eac9654", size = 179533, upload-time = "2026-10-08T22:30:49.32Z" },
 ]
 
 [[package]]
 name = "reflex-components-dataeditor"
-version = "0.9.3.post1"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
     { name = "reflex-components-core" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8a/e0/eae44c3ff62f2bfb0ab6414dcef0ca601f1ed86d4454e4b285c66ffb1946/reflex_components_dataeditor-0.9.3.post1.tar.gz", hash = "sha256:640374a03d88125043f48c39df834d8d72bdfc7c98b8b1c09fb6153202e69c10", size = 8889, upload-time = "2026-10-06T16:35:25.064Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/c7/34589c84b0e46117e9acc4262016fe54827d5e1f9c9719d123070e0205ed/reflex_components_dataeditor-0.10.0.tar.gz", hash = "sha256:781992c366fad5662414536df3d7a98e95d5e1aaabfa8363ff9428fe46dfe72e", size = 9020, upload-time = "2026-10-08T22:34:35.632Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/46/41/7bbe0be757add21f2dd9c8a911ab9dc7cfa2b5763e9b0f55017ccd849b44/reflex_components_dataeditor-0.9.3.post1-py3-none-any.whl", hash = "sha256:bb3c20d8112c319ae8dfc43fc688ea2c7e70cf6066e2a83781f69f34efe31f3e", size = 10894, upload-time = "2026-10-06T16:35:24.181Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/3e/0a3df6428728c18b84e3598150d214269f8b0e84a280851e3324821b7fd0/reflex_components_dataeditor-0.10.0-py3-none-any.whl", hash = "sha256:58ac7a1a575b0475a3ffa35742a01e220438752963f17fb054bab7b9ac4b2e97", size = 10901, upload-time = "2026-10-08T22:34:34.673Z" },
 ]
 
 [[package]]
 name = "reflex-components-gridjs"
-version = "0.9.2.post1"
+version = "0.10.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/69/7b/53efd72de8de8b7f4d5285855a94265990b206557f0501d861e3e90fb9c9/reflex_components_gridjs-0.9.2.post1.tar.gz", hash = "sha256:939d818c975156a66e15db242233ba89f717848c11078f245d9ad68560abd8c3", size = 3696, upload-time = "2026-09-22T02:43:55.403Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c5/ba/3c73bad6995a78de3bae29ff1d36f810bf63acdbfd5d159067d4912838c5/reflex_components_gridjs-0.10.1.tar.gz", hash = "sha256:2a2901aad9a9f4beb731dd4819ff7495ad9f19e21558f65b1df378e203a03939", size = 5913, upload-time = "2026-12-10T15:38:49.919Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b7/49/64e31c4c2d4aa9d2cf7d189bd3cafe1bb84dafbf80735809afd3106158f8/reflex_components_gridjs-0.9.2.post1-py3-none-any.whl", hash = "sha256:f276a3c4a95240f44d28d258c86c82cd5cfafa7801b071b3914ed26cce71f4a2", size = 4347, upload-time = "2026-09-22T02:43:54.531Z" },
+    { url = "https://files.pythonhosted.org/packages/77/09/b81bb86211edd8f7ec09088e8d3a14c7e23313cae410a03c7e513b4a1ce2/reflex_components_gridjs-0.10.1-py3-none-any.whl", hash = "sha256:96dcd428ab80093a0b59ac3e4b9f9cad136a6fdb7fbade73db5a05ae05a969fd", size = 6657, upload-time = "2026-12-10T15:38:48.993Z" },
 ]
 
 [[package]]
 name = "reflex-components-lucide"
-version = "1.0.4"
+version = "1.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/67/ba/baeb32fe2ffd1d8fbf8ec56e4b296acec2ae012cdd293a6b7ce5f0c750c1/reflex_components_lucide-1.0.4.tar.gz", hash = "sha256:216e1f48d01220ab2df259aa7d928698b0bd0812eaacfb782b876ec425247b0a", size = 20527, upload-time = "2026-08-28T22:24:11.639Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/22/e9/7a7565ded070a0d234e781a120f2646a18e4e3627a6edc3ff9089219d982/reflex_components_lucide-1.1.3.tar.gz", hash = "sha256:71ecc542d3a75a4da7f6a23922fcb110bb4937cc03b464740b1dab9e4c391582", size = 21523, upload-time = "2026-12-10T15:38:50.224Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c4/ab/07961483335fdafae39bb29a2e54df0294c4aa850e19e84ef8fc1850da67/reflex_components_lucide-1.0.4-py3-none-any.whl", hash = "sha256:2688f75468f1fa97f81e3d54e8e709c76cff8d8bc9260eb08f75b2f2b1e4b2bd", size = 20523, upload-time = "2026-08-28T22:24:10.634Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/d9/79eb80c5d3099fb858e7272a5d3e5a324092fdbb12ae060c5e20a181e7f0/reflex_components_lucide-1.1.3-py3-none-any.whl", hash = "sha256:b77b4781215b245190bd4d4818528ba859119703d2b2f20d84a1ec3a35516e43", size = 21120, upload-time = "2026-12-10T15:38:49.408Z" },
 ]
 
 [[package]]
 name = "reflex-components-markdown"
-version = "0.9.4.post1"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
@@ -882,87 +882,87 @@ dependencies = [
     { name = "reflex-components-core" },
     { name = "reflex-components-radix" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d1/2f/338934cc5a46875d7d6b066601ea66ee44def6ce96e50e44d6790976ff5a/reflex_components_markdown-0.9.4.post1.tar.gz", hash = "sha256:d102f439a7b77e1a8a560aadf91ff249acf2386134e502107360b8051818c020", size = 8462, upload-time = "2026-09-22T02:43:57.024Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f3/0a/6203645923ff1a726f2bc254e408d16fec42301816d4cbba953ca6605c4f/reflex_components_markdown-0.12.0.tar.gz", hash = "sha256:9bbe30b76413021109eb107f137bab1a771da4059bfdf9b63fa2cf40b5908d4f", size = 9886, upload-time = "2026-12-10T15:38:51.475Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cd/fe/101d0be50a273b6bb9d59012e84f9b64c3cccd1e6a159070011afb04a3ed/reflex_components_markdown-0.9.4.post1-py3-none-any.whl", hash = "sha256:86f0a01c98bc19bd803e7287c16d24785deb082bcb3161b3ec654b7b2b969230", size = 9852, upload-time = "2026-09-22T02:43:56.147Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/3a/4c985d42e7ff53621cd366805b691dababf505beefd75f2a42b3268b90fd/reflex_components_markdown-0.12.0-py3-none-any.whl", hash = "sha256:bf10efb9584a0793ecebc361dcffa35b183cd4ee8dfe75d4783bf0c63f9cf283", size = 11279, upload-time = "2026-12-10T15:38:50.459Z" },
 ]
 
 [[package]]
 name = "reflex-components-moment"
-version = "0.9.4"
+version = "0.10.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/11/6f/d9a11d8c19375032c98a237b009c134eba3c94a7891e97435f3538f01a88/reflex_components_moment-0.9.4.tar.gz", hash = "sha256:9a50222f00acaa7bd038c32a1d4f23ce396a039a326be9171de4efa6cff828b0", size = 4820, upload-time = "2026-09-11T20:26:55.601Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c5/63/83bf0c492581eaa25dd4d9d0f4bd024b4223aa8ad6fcd18d450f5c86fb62/reflex_components_moment-0.10.2.tar.gz", hash = "sha256:f7334f441e2cdd82f5bc0abfa2ef2af7f5540aa7d35a1e2e588701854d4eadfd", size = 6628, upload-time = "2026-12-10T15:38:48.889Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6d/64/d6e4ce96ee17e0c8600335570deefe15bd99a42eff3e8dc2bc18ed776c90/reflex_components_moment-0.9.4-py3-none-any.whl", hash = "sha256:d065ae841928104b02a5d02b98829da91c992a5da6ed5541cabc3d95e640a4e9", size = 5733, upload-time = "2026-09-11T20:26:54.852Z" },
+    { url = "https://files.pythonhosted.org/packages/64/00/1bcba671917dca1d55f359586fd82930da3599b11c6fd408b5e01f729f12/reflex_components_moment-0.10.2-py3-none-any.whl", hash = "sha256:f546c93358b746b2a01cc12bdaf0b600e6040f03f80c68017174ba071efb2f2e", size = 7460, upload-time = "2026-12-10T15:38:48.224Z" },
 ]
 
 [[package]]
 name = "reflex-components-plotly"
-version = "0.9.7"
+version = "0.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
     { name = "reflex-components-core" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/aa/33/0441aaa8c8a1089b8fee266365850c08c3fe033f91b4daa8b2681f4dd588/reflex_components_plotly-0.9.7.tar.gz", hash = "sha256:e6d097fdda340bcf8f65f25c58926030cb3408e8525ec017cfd6274e7e5072df", size = 7957, upload-time = "2026-09-22T01:02:06.079Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/98/faef42237394d1af465cb2b07fa089b34cd24cdb7810ac0863d0401ec566/reflex_components_plotly-0.11.0.tar.gz", hash = "sha256:ba36b96ac88b8c5d67b3bde54f95dd1709a5013ab8a94ba463efec08780d337b", size = 10624, upload-time = "2026-12-10T15:38:50.635Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a7/56/e4b88bec9172cc2d64e76d8972b870548da4833a196455476ca2a43610fa/reflex_components_plotly-0.9.7-py3-none-any.whl", hash = "sha256:34be3b4283f4c4f58e01a43683870213563adde64dc77fce6ae403655cf383de", size = 8639, upload-time = "2026-09-22T01:02:05.117Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/13/ed298fd92edd0112d92e66c4bb620f0b0ad361259559084ade94e896b930/reflex_components_plotly-0.11.0-py3-none-any.whl", hash = "sha256:daa7e25afa36e9d6dc0954b2564dc2dcb66db5515cc56f5826c6d5922d42c634", size = 11218, upload-time = "2026-12-10T15:38:49.886Z" },
 ]
 
 [[package]]
 name = "reflex-components-radix"
-version = "0.9.10.post1"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
     { name = "reflex-components-core" },
     { name = "reflex-components-lucide" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/25/a6/0e50424f7adc709bd0edec460da92e25e6a87c07b38ba19aec6026f3257e/reflex_components_radix-0.9.10.post1.tar.gz", hash = "sha256:d3beec1876e5a02e0ed86a7c27c08b37de39714bc7c14ed56391fc26751b1ef7", size = 115691, upload-time = "2026-09-22T02:43:56.169Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ca/7d/2cb5b38a913a2091046b5537ff85ed6fc107d6ab42f0a04d512842d7ddb0/reflex_components_radix-0.10.0.tar.gz", hash = "sha256:dde4f7ea92df07653d7782e32bfa3ae210af802614183c750c0e144ea33b8059", size = 115756, upload-time = "2026-10-08T22:34:40.473Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/19/59/93ebd5accb6e1b7c79f35271f7bcb2bcf63940d0cace3b23a777e20ca895/reflex_components_radix-0.9.10.post1-py3-none-any.whl", hash = "sha256:9b7703450d5339e6a40fdc3e5c90b9c26ef422bb43849e0bb2b5a71d491b83c6", size = 271977, upload-time = "2026-09-22T02:43:55.188Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/d1/39e25762c4918930f70fbeb83cd82d54a2b51c8c33fe9e2c831bcd17bf09/reflex_components_radix-0.10.0-py3-none-any.whl", hash = "sha256:24e914db90274e11f89a4c19844b115e977690026b9d08c6d032a5205ea748e5", size = 271981, upload-time = "2026-10-08T22:34:38.855Z" },
 ]
 
 [[package]]
 name = "reflex-components-react-player"
-version = "0.9.2"
+version = "0.10.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
     { name = "reflex-components-core" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/59/b5/a5c616375a4f9ef4f96240c578888bec3a95cc1c4c11cc1c0127e497df9f/reflex_components_react_player-0.9.2.tar.gz", hash = "sha256:f4790a60d92412dc439c99f567525da589318be6ad80f8d5616b8fbde71e83e3", size = 5344, upload-time = "2026-08-28T22:24:12.445Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/80/75/e1910dffb8f19790e71cbbd104b9c7b6e080f19c73b5b8bf5b40640ec484/reflex_components_react_player-0.10.1.tar.gz", hash = "sha256:409713a676dbce014c73bc33b029ab8ab5cf69f63adc539ddb35911e124b6979", size = 5880, upload-time = "2026-12-10T15:38:50.185Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/26/c9/ac3e83ae5c4e0e5b70fba01070fac6ae197513e0e8359a1f48979ed8d5a4/reflex_components_react_player-0.9.2-py3-none-any.whl", hash = "sha256:3e2d234759169d4f3b65ca3eafef1452cfce51ca190b0b318eb4129acf295a72", size = 11326, upload-time = "2026-08-28T22:24:11.59Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/b3/555614bc839f29d4db366ff25ca9cb4499ca68f95dfd99b58e2cf9aeaa35/reflex_components_react_player-0.10.1-py3-none-any.whl", hash = "sha256:9b2e9b2ed971d2245a9c18a66afb1646ca7cd36109a4a8fb6cce939e7b7b8adb", size = 11590, upload-time = "2026-12-10T15:38:49.474Z" },
 ]
 
 [[package]]
 name = "reflex-components-recharts"
-version = "0.9.4.post1"
+version = "0.10.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
     { name = "reflex-components-core" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4f/78/e34d7e1e2651a3f624528860d33066a12df69ec665acde104a6196823ffd/reflex_components_recharts-0.9.4.post1.tar.gz", hash = "sha256:3f2b7d80bf4232b9589885578aad1e122b7c42c3545e351a9935e7ac1a8267c0", size = 37090, upload-time = "2026-09-22T02:43:55.582Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d5/f8/b91235f69bd853dda047967d3f9ec2dfa43b6f06722f3e90918121a0faea/reflex_components_recharts-0.10.1.tar.gz", hash = "sha256:07dee3e9f9a9ba682caf17336d1c6cc7122566aba70081497bb7264be5e102e6", size = 38203, upload-time = "2026-12-10T15:38:50.584Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/08/e3/e5c43512afd862f8fa84b2c2266400a60515503d2dd2fe3ce2a8c56b2b05/reflex_components_recharts-0.9.4.post1-py3-none-any.whl", hash = "sha256:592b0f41b4eac56e968c8e11d8a450981f883e55f807996672e91357f197d705", size = 47761, upload-time = "2026-09-22T02:43:54.57Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/3f/0e80f62819b21e4ca94eaecf98c7faf3ed9745cf046f338358e640761ef2/reflex_components_recharts-0.10.1-py3-none-any.whl", hash = "sha256:7338167726c4531d14c222e692d51895d5aa380b51006c7c2ada71c4789bd61e", size = 48487, upload-time = "2026-12-10T15:38:49.725Z" },
 ]
 
 [[package]]
 name = "reflex-components-sonner"
-version = "0.9.4"
+version = "0.10.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "reflex-base" },
     { name = "reflex-components-lucide" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6f/c8/8178844df09fab4e9380d31f082dc91fc4519003e32b3a744da1437bfd18/reflex_components_sonner-0.9.4.tar.gz", hash = "sha256:fc4ca7f9bbe6bf64e4b5b2eb8b95087830b5d39d7b002b9c5c7e7a028e0a1893", size = 6144, upload-time = "2026-09-22T00:50:36.313Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0a/a9/12ace45228b3d4b7f7eeae7be1e21019c553ca907eac8bebf888a433853e/reflex_components_sonner-0.10.1.tar.gz", hash = "sha256:9fe493ce236bd5a5e9f99d04c5c6ee8815afa1f443cbe8de5a32dc1a3d716708", size = 7007, upload-time = "2026-12-10T15:40:04.988Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/17/35/b569d0381faa4439c76d8ff81a8feea369b111d3fa1878a86497fafa2820/reflex_components_sonner-0.9.4-py3-none-any.whl", hash = "sha256:1285edbb70e565b44aa3b5052ebe9c4a5384f850ea1b2f7286a295a6ca8a1b66", size = 7440, upload-time = "2026-09-22T00:50:35.385Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/c7/aba3ff8f347cf39248b65536d7da732a15b4f90b26024acbaec6c571b4f4/reflex_components_sonner-0.10.1-py3-none-any.whl", hash = "sha256:d21178f439750ea2f4627184d80dda2e7674881acdd10bef4f928284f74aba6b", size = 7861, upload-time = "2026-12-10T15:40:04.244Z" },
 ]
 
 [[package]]

@@ -1,8 +1,8 @@
 assets/external/
-assets/crypto_icons/
-assets/weather_icons/
-assets/databases/users.sqlite3
-
+assets/crypto_icons
+assets/weather_icons
+typesensedata
+dragonflydata
 __pycache__/
 __pycache__
 .vscode
@@ -12,6 +12,3 @@ __pycache__
 .states
 *.py[cod]
 *.db
-
-windows.txt
-binance_cache.sqlite

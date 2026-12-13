@@ -166,7 +166,6 @@ def worldclock_get_time(term: str = ""):
         version=3,
         timeout=1
     ) # TODO STATUS PAG
-
     dt_utc = datetime.fromtimestamp(response.tx_time, tz=UTC)
     zoneinfo = ZoneInfo(timezone_id)
     dt_local = dt_utc.astimezone(zoneinfo)

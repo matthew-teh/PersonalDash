@@ -9,7 +9,7 @@ services:
     ulimits:
       memlock: -1
     volumes:
-      - dragonflydata:/data
+      - ./dragonflydata:/data
     command: 
       - "--snapshot_cron=*/15 * * * *"
 
@@ -29,13 +29,9 @@ services:
     ports:
       - "65517:8108"
     volumes:
-      - typesensedata:/data
+      - ./typesensedata:/data
     command: '--data-dir /data --api-key=xyz --enable-cors'
-
-volumes:
-  dragonflydata: 
-  typesensedata:
 
 networks:
   default:
-    name: FlexDashV7_Net
+    name: FlexDashV8_Net
