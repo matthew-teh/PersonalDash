@@ -221,3 +221,4 @@ def terracd_get_countdown(formatted=True):
         minutes = (diff % 3600) // 60
         seconds = diff % 60
         return f"{days}|{hours}|{minutes}|{seconds}"
+

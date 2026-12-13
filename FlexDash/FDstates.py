@@ -4,6 +4,7 @@ from typing import TypedDict, Literal
 
 from .FDauth import Auth
 from .FDapi import *
+from .FDstatus import *
 
 class widgetData(TypedDict):
     id: str 
@@ -733,3 +734,17 @@ class Landing(rx.State):
             print(self.weather["data00"])
         else:
             yield rx.toast("Failed to update, city not fond.")
+
+
+class status_format(TypedDict):
+    name: str
+    status: str
+    ms: float
+class Status(rx.State):
+    flexdashes = []
+    services: list[status_format] = get_services()
+
+    @rx.event
+    def update_all(self):
+        self.services = get_services()
+        print(self.services)

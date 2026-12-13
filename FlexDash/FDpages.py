@@ -1719,3 +1719,81 @@ def add_widget() -> rx.Component:
         width="100vw",
         height="100vh",
     )
+
+@rx.page("/status", title="FlexDash | Status", on_load=Status.update_all)
+def status() -> rx.Component:
+    return rx.vstack(
+        rx.hstack(
+            rx.box(width="15%"),
+            rx.image(src="/logo_light.svg", height="100%", width="auto", border_radius="8px", border="1px solid rgba(255, 255, 255, 0.25)"),
+            rx.box(width="16px"),
+            rx.text("FlexDash Status", weight="bold", font_size="20px"),
+            align="center",
+            background_color="var(--gray-2)",
+            padding="8px",
+            width="100%",
+            height="5vh",
+            border_bottom="1px solid rgba(255, 255, 255, 0.15)",
+            spacing="0",
+        ),
+        rx.vstack(
+            rx.box(
+                rx.vstack(
+                    rx.text("FlexDash Versions", weight="bold", font_size="20px"),
+                    rx.hstack(
+                    ),
+                ),
+                width="70vw",
+                height="30vh",
+                border= "1px solid rgba(255, 255, 255, 0.15)",  
+                border_radius="16px",
+                padding="8px"
+            ),
+            rx.box(
+                rx.vstack(
+                    rx.text("FlexDash Services", weight="bold", font_size="20px"),
+                    rx.hstack(
+                        rx.foreach(
+                            Status.services,
+                            lambda item: rx.box(
+                                rx.hstack(
+                                    rx.text(item["name"], font_size="16px"),
+                                    rx.box(height="16px", width="16px", border_radius="8px", background_color="#90EE90"),
+                                    align="center",
+                                ),
+                                padding="8px",
+                                flex="1",
+                                height="100%",
+                                border="1px solid rgba(255, 255, 255, 0.15)",
+                                border_radius="16px"
+                            ),
+                        ),   
+                        flex="1",
+                        spacing="1",
+                        width="100%",
+                    ),   
+                    height="100%",
+                    width="100%",
+                ),
+                width="70vw",
+                height="30vh",
+                border="1px solid rgba(255, 255, 255, 0.15)",
+                border_radius="16px",
+                padding="8px",
+                
+            ),
+            flex="1",
+            width="100%",
+            align="center",
+        ),
+        rx.hstack(
+            rx.box(width="15%"),
+            rx.text("Last Updated: 10 seconds ago"),
+            align="center",
+            height="5vh",
+            width="100%",
+            background_color="var(--gray-2)",
+        ),
+        width="100vw",
+        height="100vh",
+    )

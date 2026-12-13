@@ -1,0 +1,37 @@
+name: FlexDash_DEV
+services:
+  dragonfly_db:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly
+    container_name: FD_Dragonfly_DEV
+    restart: unless-stopped
+    ports:
+      - "65515:6379"
+    ulimits:
+      memlock: -1
+    volumes:
+      - ./dragonflydata:/data
+    command: 
+      - "--snapshot_cron=*/15 * * * *"
+
+  ntp:
+    image: cturra/ntp:latest
+    container_name: FD_Ntp_DEV
+    restart: unless-stopped
+    ports:
+      - "65516:123/udp"
+    environment:
+      - NTP_SERVERS=time.cloudflare.com, time.google.com
+        
+  typesense:
+    image: typesense/typesense:30.2
+    container_name: FD_Ts_DEV
+    restart: unless-stopped
+    ports:
+      - "65517:8108"
+    volumes:
+      - ./typesensedata:/data
+    command: '--data-dir /data --api-key=xyz --enable-cors'
+
+networks:
+  default:
+    name: FlexDashServicesDEV
