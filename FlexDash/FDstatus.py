@@ -1,4 +1,4 @@
-import socket
+import urllib.error, urllib.request
 import time
 import redis
 import os
@@ -11,16 +11,22 @@ ENV = os.getenv("ENV")
 
 
 
-def tcp_check(host: str, port: int):
+def http_check(url: str):
     start = time.perf_counter()
-    try:
-        with socket.create_connection((host, port), timeout=2.0):
-            ms = round((time.perf_counter() - start) * 1000, 1)
-            return "UP", ms
-    except:
-        ms = round((time.perf_counter() - start) * 1000, 1)
-        return "DOWN", ms
 
+    try:
+        req = urllib.request.Request(
+            url, 
+            method="HEAD",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0"}
+        )
+        with urllib.request.urlopen(req, timeout=2.0) as resp:
+            status = "UP" if resp.status < 400 else "DOWN"
+            return status, round((time.perf_counter() - start) * 1000, 1)
+    except Exception as e:
+        print(e)
+        return "DOWN", round((time.perf_counter() - start) * 1000, 1)
+    
 def get_services():
     # CHECK REDIS 
     start, db0, db1 = time.perf_counter(), 0, 0
@@ -76,10 +82,10 @@ def get_services():
         ntp0, ntp1 = "DOWN", 2000
 
     # CHECK BINANCE
-    binance0, binance1 = tcp_check("https://binance.com", 443)
+    binance0, binance1 = http_check("https://binance.com")
 
     # CHECK WEATHER
-    weather0, weather1 = tcp_check("https://open-meteo.com", 443)
+    weather0, weather1 = http_check("https://open-meteo.com")
 
     return [
         {
@@ -108,3 +114,20 @@ def get_services():
             "ms": weather1
         }
     ]
+
+def get_flexdashes():
+    fd  = http_check("http://localhost:3000")
+    fd8 = http_check("http://v8.flexdasboard.xyz")
+    return [
+        {
+            "name" : "FlexDash Development",
+            "status": fd[0],
+            "ms": fd[1]
+        },
+        {
+            "name" : "FlexDash V8",
+            "status" : fd8[0],
+            "ms" : fd8[1],
+        }
+    ]
+    

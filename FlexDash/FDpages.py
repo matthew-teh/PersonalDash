@@ -1741,7 +1741,37 @@ def status() -> rx.Component:
                 rx.vstack(
                     rx.text("FlexDash Versions", weight="bold", font_size="20px"),
                     rx.hstack(
+                        rx.foreach(
+                            Status.flexdashes,
+                            lambda item: rx.box(
+                                rx.hstack(
+                                    rx.box(height="100%", width="16px", border_radius="8px", background_color=rx.cond(item["status"] == 'UP', "#90EE90", "#FF7F7F")),
+                                    rx.vstack(
+                                        rx.text(item["name"], font_size="16px"),
+                                        rx.text(
+                                            rx.cond(
+                                                item["status"] == "UP",
+                                                f"ONLINE, ping {item["ms"]} ms",
+                                                "OFFLINE",
+                                            ),
+                                        ),
+                                    ),
+                                    height="100%",
+                                    width="100%"
+                                ),
+                                padding="8px",
+                                flex="1",
+                                height="100%",
+                                border="1px solid rgba(255, 255, 255, 0.15)",
+                                border_radius="16px"
+                            ),
+                        ),
+                        flex="1",
+                        spacing="1",
+                        width="100%",
+                        height="100%"
                     ),
+                    height="100%"
                 ),
                 width="70vw",
                 height="30vh",
@@ -1751,15 +1781,25 @@ def status() -> rx.Component:
             ),
             rx.box(
                 rx.vstack(
-                    rx.text("FlexDash Services", weight="bold", font_size="20px"),
+                    rx.text("FlexDash Services & Third-Party API", weight="bold", font_size="20px"),
                     rx.hstack(
                         rx.foreach(
                             Status.services,
                             lambda item: rx.box(
                                 rx.hstack(
-                                    rx.text(item["name"], font_size="16px"),
-                                    rx.box(height="16px", width="16px", border_radius="8px", background_color="#90EE90"),
-                                    align="center",
+                                    rx.box(height="100%", width="16px", border_radius="8px", background_color=rx.cond(item["status"] == 'UP', "#90EE90", "#FF7F7F")),
+                                    rx.vstack(
+                                        rx.text(item["name"], font_size="16px"),
+                                        rx.text(
+                                            rx.cond(
+                                                item["status"] == "UP",
+                                                f"ONLINE, ping {item["ms"]} ms",
+                                                "OFFLINE",
+                                            ),
+                                        ),
+                                    ),
+                                    height="100%",
+                                    width="100%"
                                 ),
                                 padding="8px",
                                 flex="1",
@@ -1788,7 +1828,7 @@ def status() -> rx.Component:
         ),
         rx.hstack(
             rx.box(width="15%"),
-            rx.text("Last Updated: 10 seconds ago"),
+            rx.text(f"Last Updated: {Status.last_updated}"),
             align="center",
             height="5vh",
             width="100%",

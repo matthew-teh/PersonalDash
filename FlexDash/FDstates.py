@@ -1,7 +1,7 @@
 import reflex as rx
 import uuid, json, copy, psutil, asyncio, time
 from typing import TypedDict, Literal
-
+from datetime import datetime, timezone, UTC
 from .FDauth import Auth
 from .FDapi import *
 from .FDstatus import *
@@ -741,10 +741,11 @@ class status_format(TypedDict):
     status: str
     ms: float
 class Status(rx.State):
-    flexdashes = []
-    services: list[status_format] = get_services()
-
+    flexdashes: list[status_format] = []
+    services: list[status_format] = []
+    last_updated: str = ""
     @rx.event
     def update_all(self):
-        self.services = get_services()
-        print(self.services)
+        self.services = get_services() #type:ignore
+        self.flexdashes = get_flexdashes() #type:ignore
+        self.last_updated = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S %Z")
