@@ -32,8 +32,8 @@ def get_services():
     start, db0, db1 = time.perf_counter(), 0, 0
     try:
         r = redis.Redis(
-            host = 'localhost' if ENV == 'DEV' else 'dragonfly_db',
-            port = 65515 if ENV == 'DEV' else 6379,
+            host = 'localhost' ,
+            port = 65515 if ENV == 'DEV' else 60015,
             decode_responses= True,
             db=0
         )
@@ -49,8 +49,8 @@ def get_services():
     try:
         ts = typesense.Client({
             "nodes" : [{
-                "host" : "localhost" if ENV == "DEV" else "typesense",
-                "port" : "65517" if ENV == "DEV" else "8108",
+                "host" : "localhost",
+                "port" : "65517" if ENV == "DEV" else "60017",
                 "protocol" : "http"
             }], #type:ignore
             "api_key" : 'xyz'
@@ -71,8 +71,8 @@ def get_services():
     try:
         ntp = ntplib.NTPClient()
         resonse = ntp.request(
-            host = 'localhost' if ENV == "DEV" else "NTP",
-            port= '65516' if ENV == "DEV" else '123',
+            host = 'localhost',
+            port= '65516' if ENV == "DEV" else '60016',
             version= 3,
             timeout=1
         )

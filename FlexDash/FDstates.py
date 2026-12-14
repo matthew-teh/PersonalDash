@@ -740,9 +740,10 @@ class status_format(TypedDict):
     name: str
     status: str
     ms: float
+
 class Status(rx.State):
-    flexdashes: list[status_format] = []
-    services: list[status_format] = []
+    flexdashes: list[status_format] = get_flexdashes()
+    services: list[status_format] = get_services()
     last_updated: str = ""
     @rx.event
     def update_all(self):

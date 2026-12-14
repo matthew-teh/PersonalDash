@@ -38,7 +38,7 @@
         {
             "name" : "Kanban Board",
             "desc" : "A board for managing tasks",
-            "image" : "",
+            "image" : "/widget_store/kanbanv2",
             "available" : true,
             "designed_name" : "Kanban Board",
             "designed_type" : "kanban_v2",
