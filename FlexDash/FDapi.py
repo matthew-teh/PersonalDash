@@ -12,15 +12,15 @@ ENV = os.getenv("ENV")
 
 ts = typesense.Client({
     "nodes" : [{
-        "host" : "localhost" if ENV == "DEV" else "typesense",
-        "port" : "65517" if ENV == "DEV" else "8108",
+        "host" : "localhost",
+        "port" : "65517" if ENV == "DEV" else "60017",
         "protocol" : "http"
     }], # type:ignore
     "api_key" : 'xyz'
 }) 
 r = redis.Redis(
-    host='localhost' if ENV == 'DEV' else 'dragonfly_db',
-    port=65515 if ENV == 'DEV' else 6379,
+    host='localhost',
+    port=65515 if ENV == 'DEV' else 60015,
     decode_responses= True,
     db=1
 )
@@ -161,11 +161,11 @@ def worldclock_get_time(term: str = ""):
         return [{}]
 
     response = ntp.request(
-        host='localhost' if ENV == "DEV" else "ntp",
-        port='65516' if ENV == "DEV" else '123',
+        host='localhost',
+        port='65516' if ENV == "DEV" else '60016',
         version=3,
         timeout=1
-    ) # TODO STATUS PAG
+    )
     dt_utc = datetime.fromtimestamp(response.tx_time, tz=UTC)
     zoneinfo = ZoneInfo(timezone_id)
     dt_local = dt_utc.astimezone(zoneinfo)
@@ -175,12 +175,12 @@ def worldclock_get_time(term: str = ""):
     return [{"timezone": timezone_id.replace("/", ", ").replace("_", " "), "tz": dt_local.strftime('%z'), "date": date, "time": timex, "dst": str(dst)}]
 
 def terracd_get_countdown(formatted=True):
-    client = ntplib.NTPClient()
-
-    if ENV == "DEV":
-        unix = client.request('localhost', port="65516", version=3, timeout=1).tx_time
-    else: 
-        unix = client.request('ntp', port="123", version=3, timeout=1).tx_time 
+    unix = ntp.request(
+        host='localhost',
+        port='65516' if ENV == "DEV" else '60016',
+        version=3,
+        timeout=1
+    ).tx_time
 
     ny_tz = timezone("America/New_York")
 

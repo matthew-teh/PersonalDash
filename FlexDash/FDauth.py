@@ -13,8 +13,8 @@ load_dotenv()
 
 ENV = os.getenv("ENV")
 r = redis.Redis(
-    host='localhost' if ENV == 'DEV' else 'dragonfly_db',
-    port=65515 if ENV == 'DEV' else 6379,
+    host='localhost',
+    port=65515 if ENV == 'DEV' else 60015,
     decode_responses= True,
     db=0
 )
