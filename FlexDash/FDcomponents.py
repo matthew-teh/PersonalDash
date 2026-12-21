@@ -463,7 +463,7 @@ def landing_footer() -> rx.Component:
             ),
             rx.vstack(
                 rx.text("Status", weight="bold"),
-                create_link("All System Normal", "https://status.flexdasboard.xyz", True),
+                create_link("All System Normal", "/status", True),
                 spacing="1"
             ),
             spacing="3"

@@ -149,7 +149,7 @@ def crypto_widget(widget) -> rx.Component:
                     stroke=rx.cond(widget["data00"][-1]["price"] >= widget["data00"][0]["price"],"#40F698","#F64740",),
                     fill="url(#area_gradient)",
                     type_="natural",
-                ),
+                ),  
                 rx.recharts.y_axis(domain=["auto","auto"], hide=True),
                 rx.recharts.graphing_tooltip(),
                 data=widget["data00"],

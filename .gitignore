@@ -1,5 +1,6 @@
 assets/external/
 dragonflydata
+typesensedata
 __pycache__/
 __pycache__
 .vscode

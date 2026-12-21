@@ -1,4 +1,4 @@
-import urllib.error, urllib.request
+import subprocess
 import time
 import redis
 import os
@@ -8,24 +8,39 @@ from dotenv import load_dotenv
 
 load_dotenv()
 ENV = os.getenv("ENV")
-
-
-
-def http_check(url: str):
+# New architecture: Trying to get frm REDIS data. 
+def http_check(url: str) -> tuple[str, float]:
     start = time.perf_counter()
-
+    cmd = [
+        "curl",
+        "-sS",
+        "-L",
+        "--max-time",
+        "8",
+        "-o",
+        "/dev/null",
+        "-w",
+        "%{http_code}",
+        url,
+    ]
     try:
-        req = urllib.request.Request(
-            url, 
-            method="HEAD",
-            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0"}
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
-        with urllib.request.urlopen(req, timeout=2.0) as resp:
-            status = "UP" if resp.status < 400 else "DOWN"
-            return status, round((time.perf_counter() - start) * 1000, 1)
+        ms = round((time.perf_counter() - start) * 1000, 1)
+        if result.returncode != 0:
+            print(f"Failed to ping: {url}, Exception : {result.stderr.strip()}")
+            return "DOWN", ms
+
+        code = int(result.stdout.strip() or 0)
+        return ("UP" if 200 <= code < 400 else "DOWN"), ms
     except Exception as e:
-        print(e)
-        return "DOWN", round((time.perf_counter() - start) * 1000, 1)
+        ms = round((time.perf_counter() - start) * 1000, 1)
+        print(f"Failed to ping: {url}, Exception : {e}")
+        return "DOWN", ms
     
 def get_services():
     # CHECK REDIS 
@@ -117,7 +132,7 @@ def get_services():
 
 def get_flexdashes():
     fd  = http_check("http://localhost:3000")
-    fd8 = http_check("http://v8.flexdasboard.xyz")
+    fd8 = http_check("http://127.0.0.1:60005")
     return [
         {
             "name" : "FlexDash Development",
