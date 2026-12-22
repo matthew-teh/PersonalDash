@@ -9,8 +9,8 @@ from . import FDwidgetsV2
 def sidebar_items(name: str, image: str, link: str, redirect: bool) -> rx.Component:
     return rx.hstack(
         rx.hstack(
-            rx.image(src=f"{image}_{Setting.appearance}.svg", width="1.25cqw", height="auto"),
-            rx.cond(Setting.expanded, rx.text(name, font_size="0.8cqw", color=Setting.color["texts"], white_space="nowrap"), rx.fragment()),
+            rx.image(src=f"{image}_{Setting.appearance}.svg", width="24px", height="auto"),
+            rx.cond(Setting.expanded, rx.text(name, font_size="16px", color=Setting.color["texts"], white_space="nowrap"), rx.fragment()),
             width="100%",
             height="100%",
             align="center",
@@ -21,7 +21,7 @@ def sidebar_items(name: str, image: str, link: str, redirect: bool) -> rx.Compon
         transition="all 0.2s ease-in-out",
         width="100%",
         variant="ghost",
-        height="4.2cqh",
+        height="36px",
         on_click= Dashboard.set_page(link, redirect),
         border_radius=Setting.smoothness,
         
@@ -29,20 +29,20 @@ def sidebar_items(name: str, image: str, link: str, redirect: bool) -> rx.Compon
             Dashboard.page == link.lower(), 
             rx.cond(
                 Setting.appearance=="dark",
-                "0.1cqh solid rgba(255, 255, 255, 0.2)",
-                "0.1cqh solid rgba(0, 0, 0, 0.2)"
+                "1px solid rgba(255, 255, 255, 0.2)",
+                "1px solid rgba(0, 0, 0, 0.2)"
             ),
-            "0.1cqh solid transparent"
+            "1px solid transparent"
             ),
         
         cursor = "pointer",
-        padding = "0.8cqh"
+        padding = "4px",
     )
 def sidebar_items_functional(name: str, image: str, function) -> rx.Component:
     return rx.hstack(
         rx.hstack(
-            rx.image(src=f"{image}_{Setting.appearance}.svg", width="1.25cqw", height="auto"),
-            rx.cond(Setting.expanded, rx.text(name, font_size="0.8cqw", color=Setting.color["texts"], white_space="nowrap"), ""),
+            rx.image(src=f"{image}_{Setting.appearance}.svg", width="24px", height="auto"),
+            rx.cond(Setting.expanded, rx.text(name, font_size="16px", color=Setting.color["texts"], white_space="nowrap"), ""),
             width="100%",
             height="100%",
             align_items="center",
@@ -54,9 +54,9 @@ def sidebar_items_functional(name: str, image: str, function) -> rx.Component:
         width="100%",
         variant="ghost",
         border_radius=Setting.smoothness,
-        height="4.2cqh",
+        height="32px",
         on_click=function,
-        padding = "0.8cqh",
+        padding = "4px",
         cursor = "pointer"
     )
 
@@ -65,11 +65,9 @@ def sidebar_separator(text) -> rx.Component:
         Setting.expanded,
         rx.hstack(
             rx.separator(flex_grow="1"),
-            rx.box(width="2cqw"),
             rx.text(text, font_size="0.6cqw", opacity=0.8, white_space="nowrap"),
-            rx.box(width="2cqw"),
             rx.separator(flex_grow="1"),
-            spacing="0",
+            spacing="2",
             align="center",
             width="100%",
             height="4cqh",
@@ -93,7 +91,7 @@ def sidebar() -> rx.Component:
                     on_mouse_enter=Dashboard.flip_hover,
                     on_mouse_leave=Dashboard.flip_hover,
                     border_radius="4px", 
-                    width=rx.cond(Setting.expanded, "19%", "2.8cqh"),
+                    width=rx.cond(Setting.expanded, "19%", "48px"),
                     height="auto",
                     on_click=Setting.flip_expanded,
                     border="1px solid rgba(255, 255, 255, 0.15)"
@@ -102,52 +100,43 @@ def sidebar() -> rx.Component:
                 rx.cond(
                     Setting.expanded,                
                     rx.vstack(
-                        rx.text("FlexDash V8", weight="bold", font_size="2.8cqh", white_space="nowrap"),
-                        rx.text(Auth.logged_username, font_size="1.8cqh", opacity=0.5),
+                        rx.text("FlexDash V9", weight="bold", font_size="24px", white_space="nowrap"),
+                        rx.text(Auth.logged_username, font_size="18px", opacity=0.5),
                         spacing="0",    
                         width="100%",
                     ),
                     rx.fragment(),
                 ),
                 align_items="center",
-                height="5cqh",
-                spacing="0"
+                height="50px",
+                spacing="1"
             ),  
             rx.box(height="1.5cqh"),
             rx.vstack(
                 sidebar_separator("Widgets Home"),
-                rx.box(height="1cqh"),
                 sidebar_items("Dashboard", "/lucide_icons/house", "/home", True),
-                rx.box(height="1cqh"),
                 sidebar_items("Add widgets", "/lucide_icons/shopping_bag", "/widgets", True),
-                rx.box(height="1cqh"),
                 sidebar_separator("Widgets control"),
-                rx.box(height="1cqh"),
                 sidebar_items_functional("Refresh all", "/lucide_icons/refresh_cw", Dashboard.update_all_widget),
-                rx.box(height="1cqh"),
                 sidebar_items_functional("Delete all", "/lucide_icons/trash", Dashboard.delete_all_widget),
-                rx.box(height="1cqh"),
                 sidebar_separator("Cloud Status"),
-                rx.box(height="1cqh"),
                 sidebar_items_functional("Sync now", "/lucide_icons/cloud_sync", Dashboard.sync_up_cloud),
-                rx.box(height="1cqh"),
                 rx.hstack(
-                    rx.image(src=f"/lucide_icons/cloud_check_{Setting.appearance}.svg", width="1.25cqw", height="auto"),
-                    rx.cond(Setting.expanded,rx.text(Dashboard.sync_status, white_space="nowrap", font_size="0.8cqw"), rx.fragment()),
+                    rx.image(src=f"/lucide_icons/cloud_check_{Setting.appearance}.svg", width="24px", height="auto"),
+                    rx.cond(Setting.expanded,rx.text(Dashboard.sync_status, white_space="nowrap", font_size="16px"), rx.fragment()),
                     opacity = 0.5,
                     _hover={"opacity": 1.0},
                     transition="opacity 0.2s ease-in-out",
                     variant="ghost",
                     border_radius=Setting.smoothness,
                     width="100%",
-                    height="3.8cqh",
-                    padding="0.5cqh",
+                    height="32px",
+                    padding="4px",
                     justify=rx.cond(Setting.expanded, "start", "center"),
                 ),
-                rx.box(height="1cqh"),
                 rx.flex(
                     rx.vstack(
-                        rx.image(src=f"lucide_icons/square_dashed_mouse_pointer_{Setting.appearance}.svg", opacity=rx.cond(Dashboard.parking, 1.0, 0.5), width="1.5cqw", height="auto"),
+                        rx.image(src=f"lucide_icons/square_dashed_mouse_pointer_{Setting.appearance}.svg", opacity=rx.cond(Dashboard.parking, 1.0, 0.5), width="24px", height="auto"),
                         rx.cond(
                             Setting.expanded,
                             rx.cond(
@@ -172,18 +161,15 @@ def sidebar() -> rx.Component:
                     on_mouse_leave=Dashboard.sidebar_parking(False),
                 ),
 
-                rx.box(height="1cqh"),
                 sidebar_separator("Preferences"),
-                rx.box(height="1cqh"),
                 sidebar_items("Account", "/lucide_icons/user_round", "/account", True),
-                rx.box(height="1cqh"),
                 sidebar_items("Settings", "/lucide_icons/settings", "/settings", True),
 
                 width="100%",
                 flex = "1",
                 justify="center",
                 align="center",
-                spacing="0"
+                spacing="2"
             ),
             height="100%",
             align="center",
@@ -260,6 +246,11 @@ def render_widget(item: dict) -> rx.Component:
             ("checklist_v2", FDwidgetsV2.checklist_widget(item)),
             ("terracd_v2", FDwidgetsV2.terracd_widget(item)),
             ("kanban_v2", FDwidgetsV2.kanban_widget(item)),
+            ("weather_v2", FDwidgetsV2.weather_widget(item)),
+            ("worldclock_v2", FDwidgetsV2.worldclock_widget(item)),
+            ("bookmarks_v2", FDwidgetsV2.bookmarks_widget(item)),
+            ("countdown_v2", FDwidgetsV2.countdown_widget(item)),
+            ("quote_v2", FDwidgetsV2.quote_widget(item)),
             rx.box(),   
     ) #type:ignore
 # ---- WIDGETS ENDS
@@ -463,7 +454,7 @@ def landing_footer() -> rx.Component:
             ),
             rx.vstack(
                 rx.text("Status", weight="bold"),
-                create_link("All System Normal", "/status", True),
+                create_link("All System Normal", "https://status.flexdasboard.xyz", True),
                 spacing="1"
             ),
             spacing="3"

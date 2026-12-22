@@ -70,6 +70,23 @@ def weather_get_name(name: str):
     except:
         return ''
 
+
+def weather_desc_img(wetcode: str):
+    print(f"Receivedx: {wetcode}")
+    para = {
+        'q': str(int(wetcode)),
+        'query_by' : 'code'
+    }
+    x = ""
+    try:
+        x = str(ts.collections["weathercodes"].documents.search(para)["hits"][-1]["document"]["info"]) #type:ignore
+    except Exception as e:
+        print(e)
+    print(f"Receivedx: {x}")
+    desc, image = x.split("|")
+
+    return desc, image
+
 def weather_get_data(name: str):
     if name == "":
         return "", [{}]
@@ -115,13 +132,8 @@ def weather_get_data(name: str):
 
     current = response["current"]
     wetcode = current["weather_code"] #type:ignore
-    para = {
-        'q': str(int(wetcode)),
-        'query_by' : 'code'
-    }
-    x = str(ts.collections["weathercodes"].documents.search(para)["hits"][-1]["document"]["info"]) #type:ignore
-    desc, image = x.split("|")
-    
+
+    desc, image = weather_desc_img(str(wetcode))
     result = [{
         "lat": response["latitude"],
         "lng": response["longitude"],
@@ -150,6 +162,7 @@ def worldclock_get_timezone(term: str = ""):
         result = ts.collections["timezones"].documents.search(params)["hits"][-1]["document"]["city"] # type:ignore
     except:
         return ""
+    
     if result:
         return str(result)
     else:
@@ -222,3 +235,68 @@ def terracd_get_countdown(formatted=True):
         seconds = diff % 60
         return f"{days}|{hours}|{minutes}|{seconds}"
 
+
+def weather_v2_data(area):
+    if area == "":
+        return ""
+
+    para  = {
+        'q': area,
+        'query_by': 'city'
+    } 
+
+    lat, lng = "", ""
+    try:    
+        result = ast.literal_eval(str(ts.collections["worldcities"].documents.search(para)["hits"][0]["document"]["info"])) #type: ignore
+        lat, lng = result["lat"], result["lng"]
+    except Exception as e:
+        print(e)
+    print(f"Got LAT: {lat}, LNG: {lng}")
+    # GET WEATHER DATA AND PARSE TO it.
+
+    url = "https://api.open-meteo.com/v1/forecast"
+    params = {
+        "latitude": lat,
+        "longitude": lng,
+        "daily": ["temperature_2m_max", "temperature_2m_min", "weather_code"], # USED as forecast, use index starting 1
+        "current": ["temperature_2m", "relative_humidity_2m", "apparent_temperature", "weather_code"], 
+        "timezone": "auto",
+    }
+
+    response = {}
+    try:
+        if r.exists(f"weather_v2:{area}"):
+            response = json.loads(cast(str, r.hget(f"weather_v2:{area}", "data")))
+        else:    
+            response = requests.get(url, params=params).json()
+            r.hset(f"weather_v2:{area}", mapping = {
+                "data" : json.dumps(response)
+            })
+            r.expire(f"weather:{area}", 21600)
+    except Exception as e:
+        print(e)
+        response = {}
+
+    print(f"Received: {response["current"]}")
+
+    Cdesc, Cimage = weather_desc_img(response["current"]["weather_code"])
+    result = [
+        {
+            "C_TEMP": f"{round(response["current"]["temperature_2m"])}°",
+            "C_TEXT": Cdesc,
+            "C_MAX": f"{round(response["daily"]["temperature_2m_max"][-1])}°",
+            "C_MIN": f"{round(response["daily"]["temperature_2m_min"][-1])}°",
+            "C_FEELS": f"{round(response["current"]["apparent_temperature"])}°",
+            "C_HUMID": f"{response["current"]["relative_humidity_2m"]}%",
+            "C_IMG" : Cimage
+        },
+        {
+            "F1_DAY": "MON",
+            "F1_TEMP": "",
+            "F1_FEELS": "",
+            "F1_HUMID": "",
+            "F1_IMG": "/weather_icons/cloudy-1-day.svg",
+        }
+    ]
+
+    print(result)

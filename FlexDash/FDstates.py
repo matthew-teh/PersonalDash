@@ -4,7 +4,6 @@ from typing import TypedDict, Literal
 from datetime import datetime, timezone, UTC
 from .FDauth import Auth
 from .FDapi import *
-from .FDstatus import *
 
 class widgetData(TypedDict):
     id: str 
@@ -478,11 +477,13 @@ class WidgetsV2(Dashboard):
                         window=widget["data02"]
                     )
                     widget["data03"] = float(-round(((float(widget["data00"][0]["price"]) - float(widget["data00"][-1]["price"])) / float(widget["data00"][0]["price"])) * 100, 2))
-            
+                    yield type(self).sync_up_cloud
                 case "terracd_v2":
-                    widget["data00"][0]["diff"] = terracd_get_countdown(False) # TODO TWO VARIANT.
-
-        yield type(self).sync_up_cloud
+                    widget["data00"][0]["diff"] = terracd_get_countdown(False) 
+                
+                case "weather_v2":
+                    yield weather_v2_data("Kuala Lumpur")
+# BUG FIXED: SYNCINGG every second.
 
     # Widget Global Editing
     wn: str = ""
@@ -735,18 +736,3 @@ class Landing(rx.State):
         else:
             yield rx.toast("Failed to update, city not fond.")
 
-
-class status_format(TypedDict):
-    name: str
-    status: str
-    ms: float
-
-class Status(rx.State):
-    flexdashes: list[status_format] = get_flexdashes()
-    services: list[status_format] = get_services()
-    last_updated: str = ""
-    @rx.event
-    def update_all(self):
-        self.services = get_services() #type:ignore
-        self.flexdashes = get_flexdashes() #type:ignore
-        self.last_updated = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S %Z")

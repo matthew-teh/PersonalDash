@@ -13,7 +13,7 @@ api = 'xyz'
 client = typesense.Client({
     "nodes" : [{
         "host" : "localhost",
-        "port" : "65517",
+        "port" : "60017",
         "protocol" : "http"
     }], # type:ignore
     'api_key' : api

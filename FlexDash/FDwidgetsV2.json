@@ -1,50 +1,110 @@
 [
-        {
-            "name" : "Crypto ", 
-            "desc" : "Whoa? New Crypto Widget", 
-            "image": "/widget_store/cryptov2",
-            "available": true, 
-            "designed_name": "BITCOIN BTC", 
-            "designed_type": "crypto_v2",
-            "designed_data00": [{}], 
-            "designed_data01": "BTCUSDT",
-            "designed_data02": "15m", 
-            "designed_data03": 0
-        },
-        {
-            "name" : "Checklist ", 
-            "desc" : "A checklist for you to add anything, mark as done.", 
-            "image": "/widget_store/checklistv2",
-            "available": true, 
-            "designed_name": "Checklist", 
-            "designed_type": "checklist_v2",
-            "designed_data00": [], 
-            "designed_data01": "",
-            "designed_data02": "", 
-            "designed_data03": 0
-        },
-        {
-            "name" : "Terra Countdown",
-            "desc" : "New Terra Countdown",
-            "image" : "/widget_store/terracdv2",
-            "available": true,
-            "designed_name": "Terra Countdown", 
-            "designed_type": "terracd_v2",
-            "designed_data00": [{}], 
-            "designed_data01": "",
-            "designed_data02": "", 
-            "designed_data03": 0
-        },
-        {
-            "name" : "Kanban Board",
-            "desc" : "A board for managing tasks",
-            "image" : "/widget_store/kanbanv2",
-            "available" : true,
-            "designed_name" : "Kanban Board",
-            "designed_type" : "kanban_v2",
-            "designed_data00" : [],
-            "designed_data01" : "",
-            "designed_data02" : "",
-            "designed_data03" : 0 
-        }
-    ]   
+    {
+        "name" : "Crypto", 
+        "desc" : "Whoa? New Crypto Widget", 
+        "image": "/widget_store/cryptov2",
+        "available": true, 
+        "designed_name": "BITCOIN BTC", 
+        "designed_type": "crypto_v2",
+        "designed_data00": [{}], 
+        "designed_data01": "BTCUSDT",
+        "designed_data02": "15m", 
+        "designed_data03": 0
+    },
+    {
+        "name" : "Checklist", 
+        "desc" : "A checklist for you to add anything, mark as done.", 
+        "image": "/widget_store/checklistv2",
+        "available": true, 
+        "designed_name": "Checklist", 
+        "designed_type": "checklist_v2",
+        "designed_data00": [], 
+        "designed_data01": "",
+        "designed_data02": "", 
+        "designed_data03": 0
+    },
+    {
+        "name" : "Terra Countdown",
+        "desc" : "New Terra Countdown",
+        "image" : "/widget_store/terracdv2",
+        "available": true,
+        "designed_name": "Terra Countdown", 
+        "designed_type": "terracd_v2",
+        "designed_data00": [{}], 
+        "designed_data01": "",
+        "designed_data02": "", 
+        "designed_data03": 0
+    },
+    {
+        "name" : "Kanban Board",
+        "desc" : "A board for managing tasks",
+        "image" : "/widget_store/kanbanv2",
+        "available" : true,
+        "designed_name" : "Kanban Board",
+        "designed_type" : "kanban_v2",
+        "designed_data00" : [],
+        "designed_data01" : "",
+        "designed_data02" : "",
+        "designed_data03" : 0 
+    },
+    {
+        "name": "Weather",
+        "desc": "A new variant of Weather widgets",
+        "image": "",
+        "available": true,
+        "designed_name" : "Weather",
+        "designed_type" : "weather_v2",
+        "designed_data00" : [],
+        "designed_data01" : "",
+        "designed_data02" : "",
+        "designed_data03" : 0 
+    },
+    {
+        "name": "World Clock",
+        "desc": "A new variant of World Clock",
+        "image": "",
+        "available": true,
+        "designed_name" : "World Clock",
+        "designed_type" : "worldclock_v2",
+        "designed_data00" : [],
+        "designed_data01" : "",
+        "designed_data02" : "",
+        "designed_data03" : 0 
+    },
+    {
+        "name": "Bookmarks",
+        "desc": "A list where you can store multiple links there.",
+        "image": "",
+        "available": true,
+        "designed_name" : "Bookmarks",
+        "designed_type" : "bookmarks_v2",
+        "designed_data00" : [],
+        "designed_data01" : "",
+        "designed_data02" : "",
+        "designed_data03" : 0 
+    },
+    {
+        "name": "Countdown",
+        "desc": "Yes, a countdown, not Terra Countdown :D",
+        "image": "",
+        "available": true,
+        "designed_name" : "Countdown",
+        "designed_type" : "countdown_v2",
+        "designed_data00" : [],
+        "designed_data01" : "",
+        "designed_data02" : "",
+        "designed_data03" : 0 
+    },  
+    {
+        "name": "Daily Quote",
+        "desc": "Maybe useful to you? ",
+        "image": "",
+        "available": true,
+        "designed_name" : "Quote of the day",
+        "designed_type" : "quote_v2",
+        "designed_data00" : [],
+        "designed_data01" : "",
+        "designed_data02" : "",
+        "designed_data03" : 0 
+    }
+]   

@@ -14,14 +14,14 @@ A website built with **Python Reflex**, includes daily needed widget. ( Formerly
 
 ## Versions
 - FlexDash V8 , Released [Website](https://v8.flexdasboard.xyz/)
-- FlexDash V7 , Released 
-- FlexDash V6 , Released
-- FlexDash V5 , Released
-- FlexDash V4 , Released
-- FlexDash V3 , Released
-- Personal Dashboard V2  , Released
-- Personal Dashboard V1  , Released
-- Personal Dashboard Beta, Released
+- FlexDash V7 , Released [Website](https://v7.flexdasboard.xyz/)
+- FlexDash V6 , Released [Website](https://v6.flexdasboard.xyz/)
+- FlexDash V5 , Released [Website](https://v5.flexdasboard.xyz/)
+- FlexDash V4 , Released [Website](https://v4.flexdasboard.xyz/)
+- FlexDash V3 , Released [Website](https://v3.flexdasboard.xyz/)
+- Personal Dashboard V2  , Released [Website](https://v2.flexdasboard.xyz/)
+- Personal Dashboard V1  , Released [Website](https://v1.flexdasboard.xyz/)
+- Personal Dashboard Beta, Released [Website](https://v0.flexdasboard.xyz/)
 
 ## How to run locally (Linux only)
 - SEE [Running.md](RUNNING.md)

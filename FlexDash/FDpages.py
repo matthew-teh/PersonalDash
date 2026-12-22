@@ -1719,5 +1719,3 @@ def add_widget() -> rx.Component:
         width="100vw",
         height="100vh",
     )
-
-    

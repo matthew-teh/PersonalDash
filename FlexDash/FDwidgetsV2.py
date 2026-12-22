@@ -4,7 +4,6 @@ from .FDstates import *
 from . import FDcomponents
 
 props = {
-    "spacing" : "0",
     "overflow" : "hidden",
     "background_color" : Setting.color["widgets"],
     "border_radius" : Setting.smoothness,
@@ -149,7 +148,7 @@ def crypto_widget(widget) -> rx.Component:
                     stroke=rx.cond(widget["data00"][-1]["price"] >= widget["data00"][0]["price"],"#40F698","#F64740",),
                     fill="url(#area_gradient)",
                     type_="natural",
-                ),  
+                ),
                 rx.recharts.y_axis(domain=["auto","auto"], hide=True),
                 rx.recharts.graphing_tooltip(),
                 data=widget["data00"],
@@ -297,6 +296,7 @@ def checklist_widget(widget) -> rx.Component:
                 width="100%"
             ),
             **props,
+            spacing="0",
             aspect_ratio=f"{widget["length"]} / 1",
             padding="0.4cqh",
         ),
@@ -430,6 +430,7 @@ def terracd_widget(widget) -> rx.Component:
                 flex="1",
             ),
             **props,
+            spacing="0",
             aspect_ratio=f"{widget["length"]} / 1",
             padding= "0.4cqh",
         ),
@@ -847,4 +848,149 @@ def kanban_widget(widget) -> rx.Component:
         ),
         overflow="hidden",
         grid_column=f"span {widget["length"]}"
-    ) # kanban widget is coming soon.
+    ) 
+
+
+def weather_widget_component01(item) -> rx.Component:
+    return rx.vstack(
+        rx.text("Mon", weight="bold"),
+        rx.image("/weather_icons/cloudy-1-day.svg", height="36px", width="auto"),
+        rx.text("38°", weight="bold", font_size="24px"),
+        rx.hstack(rx.icon("thermometer", size=16), rx.text("36°", weight="bold", trim="both"), spacing="1", align="center", height="16px", width="95%",),
+        rx.hstack(rx.icon("droplet", size=16), rx.text("85%", weight="bold", trim="both"), spacing="1", align="center", height="16px", width="95%",),
+        height="100%", 
+        width="100%",
+        border_radius="4px", 
+        border = "1px solid rgba(255, 255, 255, 0.1)",
+        align="center",
+        spacing="1"
+    )
+
+def weather_widget(widget) -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            rx.hstack(
+                rx.image(
+                    src="/weather_icons/cloudy-1-day.svg",
+                    width="auto",
+                    opacity=1,
+                ),
+                rx.text("Simpang Empat", font_size="20px", weight="bold", trim="both"),
+                rx.spacer(),
+                rx.icon('rotate-cw', size=16, opacity=0.5, _hover={"opacity": 1}, on_click=WidgetsV2.update_widget(widget["id"]), transition="all 0.3s ease"),
+                rx.icon('settings', size=16, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease"), # TODO HERE
+                rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"]), transition="all 0.3s ease"),
+                align="center",
+                width="100%",
+                height="32px",
+            ),
+            rx.hstack(
+                rx.hstack(
+                    rx.text("31", font_size="120px", padding_left="16px", trim="both", weight="bold"),
+                    rx.text("°", font_size="36px"),
+                    spacing="1",
+                    width="45%"
+                ),
+                rx.vstack(
+                    rx.text("Partly Cloudy"),
+                    rx.vstack(
+                        rx.hstack(
+                            rx.icon("chevron-up"), 
+                            rx.text("33°"), 
+                            rx.separator(height="100%", orientation="vertical"), 
+                            rx.icon("chevron-down"), 
+                            rx.text("25°"), 
+                            spacing="2"
+                        ),
+                        rx.separator(width="100%", orientation="horizontal"),
+                        rx.hstack(
+                            rx.icon("thermometer"), 
+                            rx.text("36°"), 
+                            rx.separator(height="100%", orientation="vertical"), 
+                            rx.icon("droplet"), 
+                            rx.text("95%"), 
+                            spacing="2"
+                        ),
+                    ),
+
+                    spacing="1",
+                    height="100%",
+                    justify="center",
+                    padding_right="16px",
+                ),
+                width="100%",
+                spacing="2",
+                align="center",
+                height="35%",
+            ),
+            rx.separator(),
+            rx.vstack(
+                rx.text("Weather forecast for next 5 days", padding_left="8px"),
+                rx.grid(
+                    weather_widget_component01("x"),
+                    weather_widget_component01("x"),
+                    weather_widget_component01("x"),
+                    weather_widget_component01("x"),
+                    weather_widget_component01("x"),
+                    height="100%",
+                    columns="5",
+                    width="100%",
+                    gap="4px",
+                ),
+                align="center",
+                flex="1", 
+                width="100%",
+                border_radius=Setting.smoothness
+            ),
+            spacing="2",
+            **props,
+            aspect_ratio=f"{widget["length"]} / 1",
+            padding = "8px",
+        ),
+        overflow="hidden",
+        grid_column=f"span {widget["length"]}",
+    )
+
+def worldclock_widget(widget) -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            **props,
+            aspect_ratio=f"{widget["length"]} / 1",
+            padding = "8px",
+        ),
+        overflow="hidden",
+        grid_column=f"span {widget["length"]}",
+    )
+
+def bookmarks_widget(widget) -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            **props,
+            aspect_ratio=f"{widget["length"]} / 1",
+            padding="8px",
+        ),
+        overflow="hidden",
+        grid_column=f"span {widget["length"]}"
+    )
+
+def countdown_widget(widget) -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            **props,
+            aspect_ratio=f"{widget["length"]} / 1",
+            padding="8px",
+        ),
+        overflow="hidden",
+        grid_column=f"span {widget["length"]}"
+    )
+
+def quote_widget(widget) -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            **props,
+            aspect_ratio=f"{widget["length"]} / 1",
+            padding="8px",
+        ),
+        overflow="hidden",
+        grid_column=f"span {widget["length"]}"
+    )

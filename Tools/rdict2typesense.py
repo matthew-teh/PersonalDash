@@ -24,7 +24,7 @@ dbs = [
 client = typesense.Client({
     "nodes" : [{
         "host" : "localhost",
-        "port" : "65517",
+        "port" : "60017",
         "protocol" : "http"
     }], # type:ignore
     'api_key' : api
@@ -51,9 +51,6 @@ for db in dbs:
         rd = Rdict(db["name"])
         batch = []
         for key, value in rd.items():
-            if "singapore" in str(key).lower():
-                print("Found singapore")
-                print(key)
             doc = {
                 db["name01"]: str(key),
                 db["name02"]: str(value)
