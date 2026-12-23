@@ -546,7 +546,7 @@ def kanban_widget(widget) -> rx.Component:
                                     border_radius="8px",
                                     margin="0px 0px 4px 0px",
                                     on_mouse_over=WidgetsV2.s_hover(item["uuid"]),
-                                    on_mouse_out=WidgetsV2.s_hover(),
+                                    on_mouse_out= WidgetsV2.s_hover(),
                                     spacing="1",
                                     
                                 ),
@@ -852,33 +852,113 @@ def kanban_widget(widget) -> rx.Component:
 
 
 def weather_widget_component01(item) -> rx.Component:
+    data = item.split("_")
     return rx.vstack(
-        rx.text("Mon", weight="bold"),
-        rx.image("/weather_icons/cloudy-1-day.svg", height="36px", width="auto"),
-        rx.text("38°", weight="bold", font_size="24px"),
-        rx.hstack(rx.icon("thermometer", size=16), rx.text("36°", weight="bold", trim="both"), spacing="1", align="center", height="16px", width="95%",),
-        rx.hstack(rx.icon("droplet", size=16), rx.text("85%", weight="bold", trim="both"), spacing="1", align="center", height="16px", width="95%",),
+        rx.text(data[3], weight="bold"),
+        rx.image(f"/weather_icons/{data[4]}", height="36px", width="auto", padding_right="4px"),
+        rx.text(f"{data[0]}°", weight="bold", font_size="24px"),
+        rx.hstack(rx.icon("thermometer", size=16), rx.text(f"{data[1]}°", weight="medium", trim="both"), spacing="1", align="center", height="16px", width="95%",),
+        rx.hstack(rx.icon("droplet", size=16), rx.text(f"{data[2]}%", weight="medium", trim="both"), spacing="1", align="center", height="16px", width="95%",),
         height="100%", 
         width="100%",
         border_radius="4px", 
         border = "1px solid rgba(255, 255, 255, 0.1)",
         align="center",
-        spacing="1"
+        spacing="1",
+        opacity=0.98,
+    )
+def weather_suggestion_box(item, id) -> rx.Component:
+    return rx.box(
+        rx.text(item, white_space="nowrap"), 
+        border_radius=Setting.smoothness,
+        background_color=Setting.color["buttons"], 
+        padding_left="4px", 
+        padding_right="4px",
+        opacity=0.8,
+        _hover={"opacity": 1},
+        transition="all 0.3s ease",
+        cursor = "pointer",
+        width="fit-content",
+        margin_bottom="8px",
+        on_click = lambda: WidgetsV2.query_suggestions_weather(item, id),
     )
 
 def weather_widget(widget) -> rx.Component:
+    data = widget["data00"]
+    current = widget["data00"][1]["info"].split("_")
+    suggestions = widget["data00"][0]["suggested_location"].split("_")
+    b = rx.cond(Setting.appearance == "dark", "1px solid rgba(255, 255, 255, 0.1)", "1px solid rgba(0, 0, 0, 0.1)")
     return rx.box(
         rx.vstack(
             rx.hstack(
                 rx.image(
-                    src="/weather_icons/cloudy-1-day.svg",
+                    src=f"/weather_icons/{current[6]}",
                     width="auto",
                     opacity=1,
                 ),
-                rx.text("Simpang Empat", font_size="20px", weight="bold", trim="both"),
+                rx.text(data[0]["location"], font_size="20px", weight="bold", trim="both"),
                 rx.spacer(),
                 rx.icon('rotate-cw', size=16, opacity=0.5, _hover={"opacity": 1}, on_click=WidgetsV2.update_widget(widget["id"]), transition="all 0.3s ease"),
-                rx.icon('settings', size=16, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease"), # TODO HERE
+                rx.dialog.root(
+                    rx.dialog.trigger(rx.icon('settings', size=16, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease")), # TODO HERE
+                    rx.dialog.content(
+                        rx.vstack(
+                            rx.hstack(
+                                rx.text("Edit Widget: Weather", weight="bold"),
+                                rx.spacer(),
+                                rx.dialog.close(
+                                    rx.hstack(
+                                        rx.icon('save', size=16, opacity=0.5, _hover={"opacity": 1}, transition= "all 0.3s ease", on_click=WidgetsV2.save_weather(widget["id"])),  
+                                        rx.icon('x', size=16, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease", on_click=lambda: WidgetsV2.clear_suggestions),
+                                        
+                                    ),
+                                ),
+                                width="100%",
+                            ),
+                            rx.vstack(         
+                                rx.hstack(
+                                    rx.text("Location: ", font_size="16px"),
+                                    rx.input(placeholder="Any favorites?", size="2", flex="1", value= WidgetsV2.weather_suggestion, on_change= lambda val: WidgetsV2.query_suggestions_weather(val, widget["id"])),
+                                    align="center",
+                                    width="100%",
+                                ),
+                                rx.scroll_area(
+                                    rx.hstack(
+                                        weather_suggestion_box(suggestions[0], widget["id"]),
+                                        weather_suggestion_box(suggestions[1], widget["id"]),
+                                        weather_suggestion_box(suggestions[2], widget["id"]),
+                                        weather_suggestion_box(suggestions[3], widget["id"]),
+                                        weather_suggestion_box(suggestions[4], widget["id"]),
+                                        width="100%",
+                                    ),
+                                    type="auto",
+                                    scrollbars="horizontal",
+                                    padding="4px",
+                                    width="100%",
+                                    border_radius=Setting.smoothness,
+                                ),
+                                border = b,
+                                width="100%",
+                                padding="8px",
+                                border_radius="8px",
+                            ),
+                            rx.hstack(
+                                rx.text(f"Timezone: {data[0]["timezone"]}", font_size="16px"),
+                                rx.spacer(),
+                                rx.button("Detect automatically", on_click= WidgetsV2.detect_timezone(widget["id"])),
+                                border =b,
+                                width="100%",
+                                padding = "8px",
+                                border_radius="8px",
+                                align="center"
+                            ),
+                            width="100%",
+                            height="100%"
+                        ),
+                        height="50vh",
+                        width="80vw",
+                    ),
+                ),
                 rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"]), transition="all 0.3s ease"),
                 align="center",
                 width="100%",
@@ -886,29 +966,29 @@ def weather_widget(widget) -> rx.Component:
             ),
             rx.hstack(
                 rx.hstack(
-                    rx.text("31", font_size="120px", padding_left="16px", trim="both", weight="bold"),
+                    rx.text(current[0], font_size="120px", padding_left="16px", trim="both", weight="bold"),
                     rx.text("°", font_size="36px"),
                     spacing="1",
                     width="45%"
                 ),
                 rx.vstack(
-                    rx.text("Partly Cloudy"),
+                    rx.text(current[5]),
                     rx.vstack(
                         rx.hstack(
                             rx.icon("chevron-up"), 
-                            rx.text("33°"), 
+                            rx.text(f"{current[1]}°"), 
                             rx.separator(height="100%", orientation="vertical"), 
                             rx.icon("chevron-down"), 
-                            rx.text("25°"), 
+                            rx.text(f"{current[2]}°"), 
                             spacing="2"
                         ),
-                        rx.separator(width="100%", orientation="horizontal"),
+                        rx.separator(width="100%"),
                         rx.hstack(
                             rx.icon("thermometer"), 
-                            rx.text("36°"), 
+                            rx.text(f"{current[3]}°"), 
                             rx.separator(height="100%", orientation="vertical"), 
                             rx.icon("droplet"), 
-                            rx.text("95%"), 
+                            rx.text(f"{current[4]}%"), 
                             spacing="2"
                         ),
                     ),
@@ -925,15 +1005,16 @@ def weather_widget(widget) -> rx.Component:
             ),
             rx.separator(),
             rx.vstack(
-                rx.text("Weather forecast for next 5 days", padding_left="8px"),
+                rx.text("Weather forecast for next 6 days", padding_left="8px"),
                 rx.grid(
-                    weather_widget_component01("x"),
-                    weather_widget_component01("x"),
-                    weather_widget_component01("x"),
-                    weather_widget_component01("x"),
-                    weather_widget_component01("x"),
+                    weather_widget_component01(data[2]["forecast01"]),
+                    weather_widget_component01(data[3]["forecast02"]),
+                    weather_widget_component01(data[4]["forecast03"]),
+                    weather_widget_component01(data[5]["forecast04"]),
+                    weather_widget_component01(data[6]["forecast05"]),
+                    weather_widget_component01(data[7]["forecast06"]),
                     height="100%",
-                    columns="5",
+                    columns="6",
                     width="100%",
                     gap="4px",
                 ),

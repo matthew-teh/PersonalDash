@@ -1,7 +1,6 @@
 import reflex as rx
 import uuid, json, copy, psutil, asyncio, time
 from typing import TypedDict, Literal
-from datetime import datetime, timezone, UTC
 from .FDauth import Auth
 from .FDapi import *
 
@@ -74,7 +73,7 @@ class Setting(rx.State):
         "widgets" : f"var(--gray-2)",
         "pages":    f"var(--gray-1)",
     }
-
+    
     @rx.event
     def flip_expanded(self):
         self.expanded = not self.expanded
@@ -482,7 +481,10 @@ class WidgetsV2(Dashboard):
                     widget["data00"][0]["diff"] = terracd_get_countdown(False) 
                 
                 case "weather_v2":
-                    yield weather_v2_data("Kuala Lumpur")
+                    widget["data00"] = widget["data00"][:1] # Slice to 3
+                    widget["data00"].extend(cast(list, weather_v2_data(widget["data00"][0]["location"], widget["data00"][0]["timezone"])))
+                    yield type(self).sync_up_cloud
+                    
 # BUG FIXED: SYNCINGG every second.
 
     # Widget Global Editing
@@ -622,6 +624,43 @@ class WidgetsV2(Dashboard):
                 break
         yield type(self).sync_up_cloud
 
+    weather_suggestion = ""
+    
+    def query_suggestions_weather(self, value, id):
+        self.weather_suggestion = value
+        for widget in self.widgets:
+            if widget["id"] == id:
+                widget["data00"][0]["suggested_location"] = weather_v2_suggestions(self.weather_suggestion)
+
+    def clear_suggestions(self, id):
+        self.weather_suggestion = ""
+
+    def save_weather(self, id: str ):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                if self.weather_suggestion: 
+                    widget["data00"][0]["location"] = str(widget["data00"][0]["suggested_location"].split("_")[0])
+                    widget["data00"][0]["suggested_location"] = ""
+                    yield type(self).update_widget(id)
+
+
+    pending_widget_id: str = ""
+
+    def detect_timezone(self, widget_id):
+        self.pending_widget_id = widget_id
+        return rx.call_script(
+            "new Date().getTimezoneOffset()",
+            callback=WidgetsV2.apply_detected_timezone,
+        )
+
+    def apply_detected_timezone(self, js_minutes: int):
+        for widget in self.widgets:
+            if widget["id"] == self.pending_widget_id:
+                total_mins = -js_minutes  # -(-480) = 480
+                sign = "+" if total_mins >= 0 else "-"
+                formatted = f"{sign}{abs(total_mins) // 60:02d}:{abs(total_mins) % 60:02d}"
+                widget["data00"][0]["timezone"] = formatted
+            
 starttime = time.time()
 class System(rx.State):
     cpu: float = 0
@@ -658,8 +697,7 @@ class Landing(rx.State):
     @rx.event
     def update_time(self):
         self.time = terracd_get_countdown(False).split("|")
-
-
+    
     crypto: widgetData =  {
         "id" : "",
         "name": "BITCOIN BTC",
@@ -735,4 +773,4 @@ class Landing(rx.State):
             print(self.weather["data00"])
         else:
             yield rx.toast("Failed to update, city not fond.")
-
+            

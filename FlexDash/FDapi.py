@@ -17,7 +17,7 @@ ts = typesense.Client({
         "protocol" : "http"
     }], # type:ignore
     "api_key" : 'xyz'
-}) 
+})
 r = redis.Redis(
     host='localhost',
     port=65515 if ENV == 'DEV' else 60015,
@@ -34,7 +34,7 @@ def crypto_get_price(symbol="BTCUSDT", window="1m"):
     params = {
         "symbol": sym,
         "interval": window,
-        "limit": 24 
+        "limit": 24
     }
 
     try:
@@ -44,17 +44,15 @@ def crypto_get_price(symbol="BTCUSDT", window="1m"):
             response = requests.get(URL, params=params, timeout=3)
             response.raise_for_status()
             candles = response.json()
-            print("Crypto: Served by Cache")
             r.hset(f"crypto:{sym}", mapping={
                 "data" : json.dumps([{"price": str(round(float(c[4]),2))} for c in candles])
             })
             r.expire(f"crypto:{sym}", 300)
-            print("Crypto: Served by Binance")
             return [{"price": str(round(float(c[4]),2))} for c in candles]
     except Exception as e:
         print(e)
         return [{}]
-        
+
 
 def weather_get_name(name: str):
     if name == "":
@@ -66,13 +64,14 @@ def weather_get_name(name: str):
     }
     try:
         result = str(ts.collections["worldcities"].documents.search(para)["hits"][-1]["document"]["city"]) #type: ignore
+
+        print(result)
         return str(result.split('/')[0])
     except:
         return ''
 
 
 def weather_desc_img(wetcode: str):
-    print(f"Receivedx: {wetcode}")
     para = {
         'q': str(int(wetcode)),
         'query_by' : 'code'
@@ -82,7 +81,6 @@ def weather_desc_img(wetcode: str):
         x = str(ts.collections["weathercodes"].documents.search(para)["hits"][-1]["document"]["info"]) #type:ignore
     except Exception as e:
         print(e)
-    print(f"Receivedx: {x}")
     desc, image = x.split("|")
 
     return desc, image
@@ -90,11 +88,11 @@ def weather_desc_img(wetcode: str):
 def weather_get_data(name: str):
     if name == "":
         return "", [{}]
-    
+
     para  = {
         'q': name,
         'query_by': 'city'
-    } 
+    }
     try:
         result = ast.literal_eval(str(ts.collections["worldcities"].documents.search(para)["hits"][0]["document"]["info"])) #type: ignore
         lat, lng = result["lat"], result["lng"]
@@ -120,7 +118,7 @@ def weather_get_data(name: str):
     try:
         if r.exists(f"weather:{name}"):
             response = json.loads(cast(str, r.hget(f"weather:{name}", "data")))
-        else:    
+        else:
             response = requests.get(url, params=params).json()
             r.hset(f"weather:{name}", mapping = {
                 "data" : json.dumps(response)
@@ -137,16 +135,16 @@ def weather_get_data(name: str):
     result = [{
         "lat": response["latitude"],
         "lng": response["longitude"],
-        "relative_humid": current["relative_humidity_2m"], 
+        "relative_humid": current["relative_humidity_2m"],
         "precip": current["precipitation"],
-        "wetcode": desc, 
-        "temp": round(current["temperature_2m"]), 
-        "windspd": current["wind_speed_10m"], 
-        "feeltemp": round(current["apparent_temperature"]), 
+        "wetcode": desc,
+        "temp": round(current["temperature_2m"]),
+        "windspd": current["wind_speed_10m"],
+        "feeltemp": round(current["apparent_temperature"]),
         "useimg": f"/weather_icons/{image}",
         "cloudcvr" : current["cloud_cover"],
     }]
-    
+
     return name, result
 
 
@@ -162,12 +160,12 @@ def worldclock_get_timezone(term: str = ""):
         result = ts.collections["timezones"].documents.search(params)["hits"][-1]["document"]["city"] # type:ignore
     except:
         return ""
-    
+
     if result:
         return str(result)
     else:
         return ""
-        
+
 def worldclock_get_time(term: str = ""):
     timezone_id = worldclock_get_timezone(term)
     if timezone_id == "":
@@ -209,22 +207,22 @@ def terracd_get_countdown(formatted=True):
     ))
 
     t_unix = t_ny.timestamp()
-    
+
     diff = int(t_unix - unix)
-    if formatted: 
+    if formatted:
         hours = diff // 3600
         minutes = (diff % 3600) // 60
         seconds = diff % 60
 
         if len(str(hours)) == 1:
             hours = f"0{hours}"
-        
+
         if len(str(minutes)) == 1:
             minutes = f"0{minutes}"
 
         if len(str(seconds)) == 1:
             seconds = f"0{seconds}"
-            
+
         countdown = f"{hours}:{minutes}:{seconds}"
 
         return countdown
@@ -236,38 +234,43 @@ def terracd_get_countdown(formatted=True):
         return f"{days}|{hours}|{minutes}|{seconds}"
 
 
-def weather_v2_data(area):
+def weather_v2_data(area, timezone):
     if area == "":
         return ""
 
     para  = {
         'q': area,
         'query_by': 'city'
-    } 
+    }
 
     lat, lng = "", ""
-    try:    
+    try:
         result = ast.literal_eval(str(ts.collections["worldcities"].documents.search(para)["hits"][0]["document"]["info"])) #type: ignore
         lat, lng = result["lat"], result["lng"]
     except Exception as e:
         print(e)
-    print(f"Got LAT: {lat}, LNG: {lng}")
     # GET WEATHER DATA AND PARSE TO it.
 
     url = "https://api.open-meteo.com/v1/forecast"
     params = {
         "latitude": lat,
         "longitude": lng,
-        "daily": ["temperature_2m_max", "temperature_2m_min", "weather_code"], # USED as forecast, use index starting 1
-        "current": ["temperature_2m", "relative_humidity_2m", "apparent_temperature", "weather_code"], 
+        "daily": [
+            "weather_code",
+            "temperature_2m_mean",
+            "apparent_temperature_mean",
+            "relative_humidity_2m_mean",
+            "temperature_2m_min", # For Current Use
+            "temperature_2m_max", # For Current Use
+        ],
         "timezone": "auto",
     }
-
     response = {}
+
     try:
         if r.exists(f"weather_v2:{area}"):
             response = json.loads(cast(str, r.hget(f"weather_v2:{area}", "data")))
-        else:    
+        else:
             response = requests.get(url, params=params).json()
             r.hset(f"weather_v2:{area}", mapping = {
                 "data" : json.dumps(response)
@@ -277,26 +280,32 @@ def weather_v2_data(area):
         print(e)
         response = {}
 
-    print(f"Received: {response["current"]}")
-
-    Cdesc, Cimage = weather_desc_img(response["current"]["weather_code"])
+    # Parse with format: {"info": "TEMP_HIGH_LOW_FEELS_HUMID_IMG_DESC"}, using split("_")
+    # Parse with format: {"forecast01": "TEMP_FEELS_HUMID_DAY_IMG"}, # continue with forecast 01-06
+    daily = response["daily"]
+    Ddesc, Dimg = weather_desc_img(daily["weather_code"][0])
     result = [
-        {
-            "C_TEMP": f"{round(response["current"]["temperature_2m"])}°",
-            "C_TEXT": Cdesc,
-            "C_MAX": f"{round(response["daily"]["temperature_2m_max"][-1])}°",
-            "C_MIN": f"{round(response["daily"]["temperature_2m_min"][-1])}°",
-            "C_FEELS": f"{round(response["current"]["apparent_temperature"])}°",
-            "C_HUMID": f"{response["current"]["relative_humidity_2m"]}%",
-            "C_IMG" : Cimage
-        },
-        {
-            "F1_DAY": "MON",
-            "F1_TEMP": "",
-            "F1_FEELS": "",
-            "F1_HUMID": "",
-            "F1_IMG": "/weather_icons/cloudy-1-day.svg",
-        }
+        {"info": f"{round(daily["temperature_2m_mean"][0])}_{round(daily["temperature_2m_max"][0])}_{round(daily["temperature_2m_min"][0])}_{round(daily["apparent_temperature_mean"][0])}_{daily["relative_humidity_2m_mean"][0]}_{Ddesc}_{Dimg}"},
     ]
+    # Preserved index 0 
+    for i in range(1, 7):  # Total index: 6 + 1 ( start 1 ), 6 start 0
+        fDesc, fImg = weather_desc_img(daily["weather_code"][i])
+        day = datetime.fromisoformat(f"{daily["time"][i]}T00:00{timezone}").strftime("%a")
+        result.append({
+            f"forecast0{i}" : f"{round(daily["temperature_2m_mean"][i])}_{round(daily["apparent_temperature_mean"][i])}_{daily["relative_humidity_2m_mean"][i]}_{day}_{fImg}"
+        })
+    return result
 
-    print(result)
+def weather_v2_suggestions(area):
+    if area == "":
+        return ""
+    para = {
+        "q" : area,
+        'query_by' : 'city',
+        "exact_match_string_fields": "city"
+    }
+        
+    response = ts.collections["worldcities"].documents.search(para)["hits"][:5] #type:ignore
+
+    results = "_".join(str(r["document"]["city"].split("/")[0]) for r in response)
+    return results

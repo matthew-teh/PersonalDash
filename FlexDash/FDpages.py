@@ -7,6 +7,7 @@ from .FDauth import Auth
 @rx.page("/home", title="FlexDash | Dashboard", on_load=[Dashboard.init_page, Dashboard.sync_down_cloud, WidgetsV2.update_widget_type("crypto_v2"), WidgetsV1.update_widget_type("cryptov1")])
 def home() -> rx.Component:
     empty = Dashboard.widgets.length() == 0 #type:ignore
+
     return rx.box(
         rx.hstack(
             sidebar(),
