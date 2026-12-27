@@ -11,11 +11,12 @@ props = {
     "width" : "100%",
 }
 
+b = rx.cond(Setting.appearance == "dark", "1px solid rgba(255, 255, 255, 0.1)", "1px solid rgba(0, 0, 0, 0.1)")
 
 def space() -> rx.Component: # most uselful component ever.
-    return rx.box(width="0.4cqw") 
+    return rx.box(width="0.4cqw")
 
-def crypto_widget(widget) -> rx.Component: 
+def crypto_widget(widget) -> rx.Component:
     return rx.box(
         rx.vstack(
             rx.vstack(
@@ -41,7 +42,7 @@ def crypto_widget(widget) -> rx.Component:
                             cursor="pointer",
                             _hover={"opacity": 1}),
                         ),
-                        rx.dialog.content( 
+                        rx.dialog.content(
                             rx.vstack(
                                 rx.hstack(
                                     rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
@@ -86,7 +87,7 @@ def crypto_widget(widget) -> rx.Component:
                                         rx.foreach(
                                             Setting.wprx,
                                             lambda x: rx.segmented_control.item(x, value=x.to(str)),
-                                        
+
                                         ),
                                         on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
                                         value = widget["length"].to(str),
@@ -95,7 +96,7 @@ def crypto_widget(widget) -> rx.Component:
                                     width="100%"
                                 ),
                                 width="100%",
-                                height="100%",                                
+                                height="100%",
                             ),
                             width="25vw",
                             padding="16px",
@@ -114,8 +115,8 @@ def crypto_widget(widget) -> rx.Component:
                 rx.text(f"Current price, interval {widget["data02"]}", font_size="0.6cqw", opacity=0.6),
                 rx.hstack(
                     rx.heading(
-                        f"${widget["data00"][-1]["price"]}", 
-                        font_size="1.8cqw", 
+                        f"${widget["data00"][-1]["price"]}",
+                        font_size="1.8cqw",
                         color=rx.cond(widget["data00"][-1]["price"] >= widget["data00"][0]["price"],"#40F698","#F64740",),
                     ),
                     rx.image(src=rx.cond(widget["data03"] > 0, "/matthew_icons/arrow_up.svg", "/matthew_icons/arrow_down.svg"), height="2.4cqw", width="2.4cqw"),
@@ -157,11 +158,11 @@ def crypto_widget(widget) -> rx.Component:
                 height="100%"
             ),
             **props,
-            aspect_ratio=f"{widget["length"]} / 1", 
-        ),  
+            aspect_ratio=f"{widget["length"]} / 1",
+        ),
         overflow="hidden",
         grid_column=f"span {widget["length"]}",
-    )   
+    )
 
 def render_tasks(item):
     return rx.box(
@@ -173,7 +174,7 @@ def render_tasks(item):
             rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, width="0.8cqw", height="auto", on_click=lambda :WidgetsV2.delete_tasks(item["uid"], item["wid"])),
             align="center",
             width="100%",
-            opacity=0.5,    
+            opacity=0.5,
             _hover={"opacity": 1},
             transition="all ease-in-out 0.2s",
             spacing="0"
@@ -197,10 +198,10 @@ def checklist_widget(widget) -> rx.Component:
                 rx.dialog.root(
                     rx.dialog.trigger(
                         rx.icon(
-                            "settings", 
-                            width="0.8cqw", 
-                            height="auto", 
-                            color=Setting.color["texts"], 
+                            "settings",
+                            width="0.8cqw",
+                            height="auto",
+                            color=Setting.color["texts"],
                             opacity=0.5,
                             _hover={"opacity" : 1},
                             cursor="pointer"
@@ -269,13 +270,13 @@ def checklist_widget(widget) -> rx.Component:
             rx.hstack(
                 rx.input(
                     placeholder='Add tasks',
-                    value=WidgetsV2.task,  
-                    on_change=lambda : WidgetsV2.set_task, 
+                    value=WidgetsV2.task,
+                    on_change=lambda : WidgetsV2.set_task,
                     on_key_down= lambda key: rx.cond(
                         key == "Enter",
                         WidgetsV2.add_tasks(widget["id"]),
                         None,
-                    ),  
+                    ),
                     flex = "1",
                     height='1.8cqw'
                 ),
@@ -288,7 +289,7 @@ def checklist_widget(widget) -> rx.Component:
             rx.box(width="1px", height="0.4cqw"),
             rx.scroll_area(
                 rx.foreach(
-                    widget["data00"], 
+                    widget["data00"],
                     lambda item: render_tasks(item)
                 ),
                 min_height="0",
@@ -319,10 +320,10 @@ def terracd_widget(widget) -> rx.Component:
                 rx.dialog.root(
                     rx.dialog.trigger(
                         rx.icon(
-                            "settings", 
-                            width="0.8cqw", 
-                            height="auto", 
-                            color=Setting.color["texts"], 
+                            "settings",
+                            width="0.8cqw",
+                            height="auto",
+                            color=Setting.color["texts"],
                             opacity=0.5,
                             _hover={"opacity" : 1},
                             cursor="pointer"
@@ -391,31 +392,31 @@ def terracd_widget(widget) -> rx.Component:
             rx.center(
                 rx.grid(
                     rx.vstack(
-                        FDcomponents.circle_progress(time[0].to(float)/6, size, time[0]), 
+                        FDcomponents.circle_progress(time[0].to(float)/6, size, time[0]),
                         rx.box(height="0.15cqw"),
-                        rx.text("Days", font_size="0.8cqw"), 
-                        align="center", 
+                        rx.text("Days", font_size="0.8cqw"),
+                        align="center",
                         spacing="0",
                     ),
                     rx.vstack(
-                        FDcomponents.circle_progress(time[1].to(float)/24, size, time[1]), 
+                        FDcomponents.circle_progress(time[1].to(float)/24, size, time[1]),
                         rx.box(height="0.15cqw"),
-                        rx.text("Hours", font_size="0.8cqw"), 
-                        align="center", 
+                        rx.text("Hours", font_size="0.8cqw"),
+                        align="center",
                         spacing="0",
                     ),
                      rx.vstack(
-                        FDcomponents.circle_progress(time[2].to(float)/60, size, time[2]), 
+                        FDcomponents.circle_progress(time[2].to(float)/60, size, time[2]),
                         rx.box(height="0.15cqw"),
-                        rx.text("Minutes", font_size="0.8cqw"), 
-                        align="center", 
+                        rx.text("Minutes", font_size="0.8cqw"),
+                        align="center",
                         spacing="0",
                     ),
                     rx.vstack(
-                        FDcomponents.circle_progress(time[3].to(float)/60, size, time[3]), 
+                        FDcomponents.circle_progress(time[3].to(float)/60, size, time[3]),
                         rx.box(height="0.15cqw"),
-                        rx.text("Seconds", font_size="0.8cqw"), 
-                        align="center", 
+                        rx.text("Seconds", font_size="0.8cqw"),
+                        align="center",
                         spacing="0",
                     ),
                     columns=rx.cond(
@@ -518,7 +519,7 @@ def kanban_widget(widget) -> rx.Component:
                             widget["data00"],
                             lambda item: rx.cond(
                                 item["section"] == "todo",
-                                rx.hstack( 
+                                rx.hstack(
                                     rx.vstack(
                                         rx.text(
                                             item["task"],
@@ -548,7 +549,7 @@ def kanban_widget(widget) -> rx.Component:
                                     on_mouse_over=WidgetsV2.s_hover(item["uuid"]),
                                     on_mouse_out= WidgetsV2.s_hover(),
                                     spacing="1",
-                                    
+
                                 ),
                                 rx.fragment(),
                             ),
@@ -583,13 +584,13 @@ def kanban_widget(widget) -> rx.Component:
                                             align="center"
                                         ),
                                     ),
-                                
-                                    width="100%", 
+
+                                    width="100%",
                                     justify="between",
                                     align="center",
                                 ),
                                 rx.input(
-                                    placeholder="Housechores",  
+                                    placeholder="Housechores",
                                     value = WidgetsV2.ktask,
                                     on_change = lambda: WidgetsV2.e_ktask,
                                     width="100%",
@@ -697,15 +698,15 @@ def kanban_widget(widget) -> rx.Component:
                                             align="center",
                                         ),
                                     ),
-                                    width="100%", 
+                                    width="100%",
                                     justify="between",
                                     align="center",
                                 ),
                                 rx.input(
-                                    placeholder="Terraing",   
+                                    placeholder="Terraing",
                                     value = WidgetsV2.ktask,
                                     on_change = lambda: WidgetsV2.e_ktask,
-                                    width="100%", 
+                                    width="100%",
                                     on_key_down = lambda key: rx.cond(
                                         key == "Enter",
                                         WidgetsV2.a_ktask("doing", widget["id"]),
@@ -723,11 +724,11 @@ def kanban_widget(widget) -> rx.Component:
                 ),
                 rx.hstack(
                     rx.separator(height="95%", orientation="vertical"),
-                    align="center", 
+                    align="center",
                     justify="center",
                     height="100%",
                     width="1%",
-                ),  
+                ),
                 rx.vstack(
                     rx.hstack(
                         rx.text("Completed"),
@@ -777,7 +778,7 @@ def kanban_widget(widget) -> rx.Component:
                                     on_mouse_over=WidgetsV2.s_hover(item["uuid"]),
                                     on_mouse_out=WidgetsV2.s_hover(),
                                     spacing="1",
-                                    
+
                                 ),
                                 rx.fragment(),
                             ),
@@ -812,15 +813,15 @@ def kanban_widget(widget) -> rx.Component:
                                             align="center",
                                         ),
                                     ),
-                                    width="100%", 
+                                    width="100%",
                                     justify="between",
                                     align="center",
                                 ),
                                 rx.input(
-                                    placeholder="Sleeping",  
+                                    placeholder="Sleeping",
                                     value = WidgetsV2.ktask,
                                     on_change = lambda: WidgetsV2.e_ktask,
-                                    width="100%",    
+                                    width="100%",
                                     on_key_down = lambda key: rx.cond(
                                         key == "Enter",
                                         WidgetsV2.a_ktask("completed", widget["id"]),
@@ -839,8 +840,8 @@ def kanban_widget(widget) -> rx.Component:
                 ),
                 min_height=0,
                 flex="1",
-                width="100%",  
-                spacing="1", 
+                width="100%",
+                spacing="1",
             ),
             **props,
             aspect_ratio=f"{widget["length"]} / 1",
@@ -848,10 +849,10 @@ def kanban_widget(widget) -> rx.Component:
         ),
         overflow="hidden",
         grid_column=f"span {widget["length"]}"
-    ) 
+    )
 
 
-def weather_widget_component01(item) -> rx.Component:
+def weather_widget_component(item) -> rx.Component:
     data = item.split("_")
     return rx.vstack(
         rx.text(data[3], weight="bold"),
@@ -859,20 +860,22 @@ def weather_widget_component01(item) -> rx.Component:
         rx.text(f"{data[0]}°", weight="bold", font_size="24px"),
         rx.hstack(rx.icon("thermometer", size=16), rx.text(f"{data[1]}°", weight="medium", trim="both"), spacing="1", align="center", height="16px", width="95%",),
         rx.hstack(rx.icon("droplet", size=16), rx.text(f"{data[2]}%", weight="medium", trim="both"), spacing="1", align="center", height="16px", width="95%",),
-        height="100%", 
+        height="100%",
         width="100%",
-        border_radius="4px", 
+        border_radius="4px",
         border = "1px solid rgba(255, 255, 255, 0.1)",
         align="center",
         spacing="1",
         opacity=0.98,
     )
-def weather_suggestion_box(item, id) -> rx.Component:
+    
+def suggestion_box(item, id, function) -> rx.Component:
+    itemx = item.split("/")[0]
     return rx.box(
-        rx.text(item, white_space="nowrap"), 
+        rx.text(item, white_space="nowrap"),
         border_radius=Setting.smoothness,
-        background_color=Setting.color["buttons"], 
-        padding_left="4px", 
+        background_color=Setting.color["buttons"],
+        padding_left="4px",
         padding_right="4px",
         opacity=0.8,
         _hover={"opacity": 1},
@@ -880,14 +883,14 @@ def weather_suggestion_box(item, id) -> rx.Component:
         cursor = "pointer",
         width="fit-content",
         margin_bottom="8px",
-        on_click = lambda: WidgetsV2.query_suggestions_weather(item, id),
+        on_click = lambda: function(item, id)
     )
 
 def weather_widget(widget) -> rx.Component:
     data = widget["data00"]
     current = widget["data00"][1]["info"].split("_")
     suggestions = widget["data00"][0]["suggested_location"].split("_")
-    b = rx.cond(Setting.appearance == "dark", "1px solid rgba(255, 255, 255, 0.1)", "1px solid rgba(0, 0, 0, 0.1)")
+    location = data[0]["location"].split("/")
     return rx.box(
         rx.vstack(
             rx.hstack(
@@ -896,7 +899,14 @@ def weather_widget(widget) -> rx.Component:
                     width="auto",
                     opacity=1,
                 ),
-                rx.text(data[0]["location"], font_size="20px", weight="bold", trim="both"),
+                rx.text(
+                    rx.cond(
+                        widget["data00"][0]["show_country"] == "False", location[0], f"{location[0]} / {location[1]}"
+                    ), 
+                    font_size="20px", 
+                    weight="bold", 
+                    trim="both"
+                ),
                 rx.spacer(),
                 rx.icon('rotate-cw', size=16, opacity=0.5, _hover={"opacity": 1}, on_click=WidgetsV2.update_widget(widget["id"]), transition="all 0.3s ease"),
                 rx.dialog.root(
@@ -908,14 +918,14 @@ def weather_widget(widget) -> rx.Component:
                                 rx.spacer(),
                                 rx.dialog.close(
                                     rx.hstack(
-                                        rx.icon('save', size=16, opacity=0.5, _hover={"opacity": 1}, transition= "all 0.3s ease", on_click=WidgetsV2.save_weather(widget["id"])),  
+                                        rx.icon('save', size=16, opacity=0.5, _hover={"opacity": 1}, transition= "all 0.3s ease", on_click=WidgetsV2.save_weather(widget["id"])),
                                         rx.icon('x', size=16, opacity=0.5, _hover={"opacity": 1}, transition="all 0.3s ease", on_click=lambda: WidgetsV2.clear_suggestions),
-                                        
+
                                     ),
                                 ),
                                 width="100%",
                             ),
-                            rx.vstack(         
+                            rx.vstack(
                                 rx.hstack(
                                     rx.text("Location: ", font_size="16px"),
                                     rx.input(placeholder="Any favorites?", size="2", flex="1", value= WidgetsV2.weather_suggestion, on_change= lambda val: WidgetsV2.query_suggestions_weather(val, widget["id"])),
@@ -924,11 +934,10 @@ def weather_widget(widget) -> rx.Component:
                                 ),
                                 rx.scroll_area(
                                     rx.hstack(
-                                        weather_suggestion_box(suggestions[0], widget["id"]),
-                                        weather_suggestion_box(suggestions[1], widget["id"]),
-                                        weather_suggestion_box(suggestions[2], widget["id"]),
-                                        weather_suggestion_box(suggestions[3], widget["id"]),
-                                        weather_suggestion_box(suggestions[4], widget["id"]),
+                                        rx.foreach(
+                                            suggestions,
+                                            lambda suggestion: suggestion_box(suggestion, widget["id"], WidgetsV2.query_suggestions_weather)
+                                        ),
                                         width="100%",
                                     ),
                                     type="auto",
@@ -951,6 +960,18 @@ def weather_widget(widget) -> rx.Component:
                                 padding = "8px",
                                 border_radius="8px",
                                 align="center"
+                            ),
+                            rx.hstack(
+                                rx.text("Show country: ", font_size="16px"),
+                                rx.checkbox(
+                                    default_checked = rx.cond(widget["data00"][0]["show_country"] == "False", False, True),
+                                    on_change = lambda val: WidgetsV2.toggle_weather(val, widget["id"]),
+                                ),
+                                align="center",
+                                width="100%",
+                                border = b,
+                                padding = "8px",
+                                border_Radius=Setting.smoothness
                             ),
                             width="100%",
                             height="100%"
@@ -975,20 +996,20 @@ def weather_widget(widget) -> rx.Component:
                     rx.text(current[5]),
                     rx.vstack(
                         rx.hstack(
-                            rx.icon("chevron-up"), 
-                            rx.text(f"{current[1]}°"), 
-                            rx.separator(height="100%", orientation="vertical"), 
-                            rx.icon("chevron-down"), 
-                            rx.text(f"{current[2]}°"), 
+                            rx.icon("chevron-up"),
+                            rx.text(f"{current[1]}°"),
+                            rx.separator(height="100%", orientation="vertical"),
+                            rx.icon("chevron-down"),
+                            rx.text(f"{current[2]}°"),
                             spacing="2"
                         ),
                         rx.separator(width="100%"),
                         rx.hstack(
-                            rx.icon("thermometer"), 
-                            rx.text(f"{current[3]}°"), 
-                            rx.separator(height="100%", orientation="vertical"), 
-                            rx.icon("droplet"), 
-                            rx.text(f"{current[4]}%"), 
+                            rx.icon("thermometer"),
+                            rx.text(f"{current[3]}°"),
+                            rx.separator(height="100%", orientation="vertical"),
+                            rx.icon("droplet"),
+                            rx.text(f"{current[4]}%"),
                             spacing="2"
                         ),
                     ),
@@ -1007,19 +1028,19 @@ def weather_widget(widget) -> rx.Component:
             rx.vstack(
                 rx.text("Weather forecast for next 6 days", padding_left="8px"),
                 rx.grid(
-                    weather_widget_component01(data[2]["forecast01"]),
-                    weather_widget_component01(data[3]["forecast02"]),
-                    weather_widget_component01(data[4]["forecast03"]),
-                    weather_widget_component01(data[5]["forecast04"]),
-                    weather_widget_component01(data[6]["forecast05"]),
-                    weather_widget_component01(data[7]["forecast06"]),
+                    weather_widget_component(data[2]["forecast01"]),
+                    weather_widget_component(data[3]["forecast02"]),
+                    weather_widget_component(data[4]["forecast03"]),
+                    weather_widget_component(data[5]["forecast04"]),
+                    weather_widget_component(data[6]["forecast05"]),
+                    weather_widget_component(data[7]["forecast06"]),
                     height="100%",
                     columns="6",
                     width="100%",
                     gap="4px",
                 ),
                 align="center",
-                flex="1", 
+                flex="1",
                 width="100%",
                 border_radius=Setting.smoothness
             ),
@@ -1033,8 +1054,171 @@ def weather_widget(widget) -> rx.Component:
     )
 
 def worldclock_widget(widget) -> rx.Component:
+    h = widget["data00"][1]["h"].to(float)
+    m = widget["data00"][1]["m"].to(float)
+    s = widget["data00"][1]["s"].to(float)
+    suggestions = widget["data00"][0]["suggested_timezones"].split("_")
+    location = widget["data00"][0]["timezone"].split("/")
     return rx.box(
         rx.vstack(
+            rx.hstack(
+                rx.icon("clock", size=26),
+                rx.text(
+                    rx.cond(
+                        widget["data00"][0]["show_continents"] == "False", location[0], f"{location[0]} / {location[1]}"
+                    ), 
+                    font_size="20px", 
+                    weight="bold", 
+                    trim="both"
+                ),
+                rx.spacer(),
+                rx.dialog.root(
+                    rx.dialog.trigger(rx.icon('settings', size=16, opacity=0.5, _hover={"opacity": 1.0})),
+                    rx.dialog.content(
+                        rx.vstack(
+                            rx.hstack(
+                                rx.text("Edit Widget: World Clock", weight="bold"),
+                                rx.spacer(),
+                                rx.dialog.close(
+                                    rx.hstack(
+                                        rx.icon('save', size=16, opacity=0.5, _hover={"opacity": 1}, on_click= WidgetsV2.save_clock(widget["id"])),
+                                        rx.icon('x', size=16, opacity=0.5, _hover={"opacity": 1}, on_click=WidgetsV2.clear_clock_sugg)
+                                    ),
+                                ),
+                                width="100%",
+                            ),
+                            rx.vstack(
+                                rx.hstack(
+                                    rx.text("Location: ", font_size="16px"),
+                                    rx.input(placeholder = "Any favorites?", size="2", flex="1", value = WidgetsV2.clock_suggestion, on_change= lambda val: WidgetsV2.query_suggestions_clock(val, widget["id"])),
+                                    align="center",
+                                    width="100%",
+                                ),
+                                rx.scroll_area(
+                                    rx.hstack(
+                                        rx.foreach(
+                                            suggestions,
+                                            lambda suggestion: suggestion_box(suggestion, widget["id"], WidgetsV2.query_suggestions_clock)
+                                        ),
+                                    ),
+                                    type = "auto",
+                                    scrollbars ="horizontal",
+                                    padding="4px",
+                                    width="100%",
+                                    border_radius="Setting.smoothness"
+                                ),
+                                width="100%",
+                                border=  b,
+                                padding="8px",
+                                border_radius=Setting.smoothness,
+                            ),
+                            rx.hstack(
+                                rx.text("Show continents: ", font_size="16px"),
+                                rx.checkbox(
+                                    default_checked = rx.cond(widget["data00"][0]["show_continents"] == "False", False, True),
+                                    on_change = lambda val: WidgetsV2.toggle_clock(val, widget["id"]),
+                                ),
+                                align="center",
+                                width="100%",
+                                border = b,
+                                padding = "8px",
+                                border_Radius=Setting.smoothness
+                            ),
+                            height="100%", width="100%",
+                        ),
+                        height="50vh",
+                        width="80vw",
+                    ),
+                ),
+                rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, on_click=Dashboard.delete_widget(widget["id"])),
+                height="32px",
+                width="100%",
+                align="center"
+            ),
+            rx.vstack(
+                rx.el.svg(
+                    rx.el.svg.circle(
+                        cx = 175,
+                        cy = 175,
+                        r = 165,
+                        fill = "var(--gray-4)",
+                    ),
+                    rx.el.svg.g( # Hours
+                        rx.el.svg.line(
+                            x1 = 175,
+                            y1 = 175,
+                            x2 = 175,
+                            y2 = 70 ,
+                            stroke = "var(--gray-9)",
+                            stroke_width= "20",
+                            stroke_linecap = "round",
+                        ),
+                        style = {
+                            "transform": f"rotate({h}deg)",
+                            "transformOrigin": "175px 175px",
+                            "transition": "transform 0.3s ease"
+                        }
+                    ),
+                    rx.el.svg.g( # Minutes
+                        rx.el.svg.line(
+                            x1 = 175,
+                            y1 = 175,
+                            x2 = 175,
+                            y2 = 40 ,
+                            stroke = "var(--gray-7)",
+                            stroke_width= "20",
+                            stroke_linecap = "round",
+                        ),
+                        style = {
+                            "transform": f"rotate({m}deg)",
+                            "transformOrigin": "175px 175px",
+                            "transition": "transform 0.3s ease",
+                        }
+                    ),
+                    rx.el.svg.g( # Seconds
+                        rx.el.svg.line(
+                            x1 = 175, x2 = 175, y1 = 175, y2 = 25,
+                            stroke = "transparent",
+                            stroke_width = "2"
+                        ),
+                        rx.el.svg.circle(
+                            cx = 175, cy = 25,
+                            r = 10,
+                            fill = "var(--gray-11)"
+                        ),
+                        style = {
+                            "transform": f"rotate({s}deg)",
+                            "transformOrigin": "175px 175px",
+                            "transition": "transform 0.3s ease",
+                        }
+                    ),
+                    rx.el.svg.text(
+                      widget["data00"][1]["info_time"],
+                      x = 175,
+                      y = 300,
+                      fill = Setting.color["texts"],
+                      font_weight = "bold",
+                      text_anchor = "middle",
+                      dominant_baseline = "central",
+                    ),
+                    rx.el.svg.text(
+                      widget["data00"][1]["info_date"],
+                      x = 175,
+                      y = 325,
+                      fill = Setting.color["texts"],
+                      font_weight = "bold",
+                      text_anchor = "middle",
+                      dominant_baseline = "central",
+                    ),
+                    view_box = "0 0 350 350",
+                    height="350px",
+                    width="350px",
+                ),
+                width="100%",
+                flex = "1",
+                align="center",
+                justify="center"
+            ),
             **props,
             aspect_ratio=f"{widget["length"]} / 1",
             padding = "8px",

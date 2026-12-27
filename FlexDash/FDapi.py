@@ -263,7 +263,7 @@ def weather_v2_data(area, timezone):
             "temperature_2m_min", # For Current Use
             "temperature_2m_max", # For Current Use
         ],
-        "timezone": "auto",
+        "timezone": "auto", # Bug fix for auto timezone.
     }
     response = {}
 
@@ -302,10 +302,46 @@ def weather_v2_suggestions(area):
     para = {
         "q" : area,
         'query_by' : 'city',
-        "exact_match_string_fields": "city"
+        "sort_by": "_text_match:desc",
+        "prioritize_exact_match": True, # Bug fix: Enter London but Set New London
     }
         
     response = ts.collections["worldcities"].documents.search(para)["hits"][:5] #type:ignore
 
-    results = "_".join(str(r["document"]["city"].split("/")[0]) for r in response)
+    parts = []
+    for r in response:
+        first, second = r["document"]["city"].split("/", 1)
+        first_clean = first.replace("_", " ")
+        second_clean = second.replace("_", " ")
+        parts.append(f"{first_clean}/{second_clean}")
+    
+    results = "_".join(parts)
+    return results
+
+def clock_v2_suggestions(area):
+    if area == "":
+        return ""
+
+    para = {
+        "q" : area,
+        'query_by': 'city',
+        "sort_by": "_text_match:desc",
+        "prioritize_exact_match": True, 
+    }
+    response = []
+    try :
+        response = ts.collections["timezones"].documents.search(para)["hits"][:5] #type:ignore
+    except Exception as e:
+        print(e)
+        return ""
+
+    parts = []
+    for r in response:
+        region, city = r["document"]["city"].split("/", 1)
+        city_clean = city.replace("_", " ")
+        region_clean = region.replace("_", " ")
+        parts.append(f"{city_clean}/{region_clean}")
+    
+    results = "_".join(parts)
+    
     return results

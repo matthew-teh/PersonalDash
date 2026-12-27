@@ -484,7 +484,19 @@ class WidgetsV2(Dashboard):
                     widget["data00"] = widget["data00"][:1] # Slice to 3
                     widget["data00"].extend(cast(list, weather_v2_data(widget["data00"][0]["location"], widget["data00"][0]["timezone"])))
                     yield type(self).sync_up_cloud
+
+                case "worldclock_v2":
+                    x = worldclock_get_time(widget["data00"][0]["timezone"])
+
+                    result = x[0]["time"].split(":")
+                    hour, minute, second = float(result[0]), float(result[1]), float(result[2])
+                    widget["data00"][1]["h"] = str(round(float(((hour % 12) + minute / 60 + second / 3600) * 30), 2))
+                    widget["data00"][1]["m"] = str(round(minute * 6  + second / 60, 2))
+                    widget["data00"][1]["s"] = str(round(second * 6, 2))
                     
+                    widget["data00"][1]["info_time"] = x[0]["time"]
+                    widget["data00"][1]["info_date"] = x[0]["date"].replace("-", "/")
+    
 # BUG FIXED: SYNCINGG every second.
 
     # Widget Global Editing
@@ -632,7 +644,7 @@ class WidgetsV2(Dashboard):
             if widget["id"] == id:
                 widget["data00"][0]["suggested_location"] = weather_v2_suggestions(self.weather_suggestion)
 
-    def clear_suggestions(self, id):
+    def clear_suggestions(self):
         self.weather_suggestion = ""
 
     def save_weather(self, id: str ):
@@ -641,6 +653,7 @@ class WidgetsV2(Dashboard):
                 if self.weather_suggestion: 
                     widget["data00"][0]["location"] = str(widget["data00"][0]["suggested_location"].split("_")[0])
                     widget["data00"][0]["suggested_location"] = ""
+                    yield type(self).clear_suggestions
                     yield type(self).update_widget(id)
 
 
@@ -660,7 +673,42 @@ class WidgetsV2(Dashboard):
                 sign = "+" if total_mins >= 0 else "-"
                 formatted = f"{sign}{abs(total_mins) // 60:02d}:{abs(total_mins) % 60:02d}"
                 widget["data00"][0]["timezone"] = formatted
-            
+
+    @rx.event
+    def toggle_weather(self, val, id):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                print(val)
+                widget["data00"][0]["show_country"] = str(val)
+                yield type(self).sync_up_cloud
+
+                    
+    # CLOCK SPECIFIC
+    clock_suggestion = ""
+    def query_suggestions_clock(self, value, id):
+        self.clock_suggestion = value
+        for widget in self.widgets:
+            if widget["id"] == id:
+                widget["data00"][0]["suggested_timezones"] = clock_v2_suggestions(self.clock_suggestion)
+
+    @rx.event
+    def save_clock(self, id):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                widget["data00"][0]["timezone"] = self.clock_suggestion
+                yield type(self).clear_clock_sugg
+
+    @rx.event
+    def clear_clock_sugg(self):
+        self.clock_suggestion = ""
+
+    @rx.event
+    def toggle_clock(self, val, id):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                widget["data00"][0]["show_continents"] = str(val)
+                yield type(self).sync_up_cloud
+                
 starttime = time.time()
 class System(rx.State):
     cpu: float = 0
@@ -679,6 +727,7 @@ class System(rx.State):
         minutes, seconds = divmod(remainder, 60)
         seconds = round(seconds,1)
         self.formatted_uptime = f"{days}d, {hours}h, {minutes}m, {seconds}s"
+
 
 
 class Landing(rx.State):
