@@ -1,6 +1,6 @@
 ## How to run locally
 
-**FlexDash V8 Latest**  
+**FlexDash V9 Latest**  
 Make sure you have these before running commands below.
 1. Docker installed, if not [Docker Installation](https://docs.docker.com/get-docker/)
 2. UV installed, if not [UV Installlation](https://docs.astral.sh/uv/getting-started/installation/)

@@ -4,15 +4,17 @@ A website built with **Python Reflex**, includes daily needed widget. ( Formerly
 
 ## Features 
 - **Crypto** - Shows real market data in form of graph using Binance API, now with Two Versions 
-- **Weather** - Shows real weather data with four little card using Open-Meteo API.
-- **World Clock** - Display live time of a city, auto refresh.
+- **Weather** - Shows real weather data with four little card using Open-Meteo API. Now with two versions.
+- **World Clock** - Display live time of a city, auto refresh. Now with two versions.
 - **Pomodoro TImer** - Pomodoro based timer that let you focus
 - **Quick Notes** - A blank space for you to type anything
 - **Terra countdown** - Shows how much hours you have left to code and ship, now with Two Versions
 - **Checklist** - A widget allows you to add tasks, mark as done, delete
 - **Kanban Board** - A japanese styled board that motivates and make efficient task management.
+- **Bookmarks** - A widget to store multiple links, for quick links use.
 
 ## Versions
+- FlexDash V9 , Released [Website](https://v9.flexdasboard.xyz/)
 - FlexDash V8 , Released [Website](https://v8.flexdasboard.xyz/)
 - FlexDash V7 , Released [Website](https://v7.flexdasboard.xyz/)
 - FlexDash V6 , Released [Website](https://v6.flexdasboard.xyz/)

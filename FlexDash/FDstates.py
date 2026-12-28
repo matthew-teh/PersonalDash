@@ -738,8 +738,6 @@ class WidgetsV2(Dashboard):
                 while len(widget["data00"]) - 1 > target:
                     widget["data00"].pop()
 
-                print(ceil(sqrt(len(widget["data00"]) - 1))),
-                
                 widget["data00"][0]["nog"] = ceil(sqrt(len(widget["data00"]) - 1))
                 yield type(self).sync_up_cloud
                 
