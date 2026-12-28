@@ -1,5 +1,6 @@
 import reflex as rx
 import uuid, json, copy, psutil, asyncio, time
+from math import sqrt, ceil
 from typing import TypedDict, Literal
 from .FDauth import Auth
 from .FDapi import *
@@ -250,6 +251,14 @@ class Dashboard(rx.State): # Handle sidebar and widgets adding, removing.
                         v1 = await self.get_state(WidgetsV1)
                         yield type(v1).update_widget(widget_id)
                     if "v2" in new_widget["designed_type"]:
+                        if new_widget["designed_type"] == "bookmarks_v2":
+                            for widget in self.widgets:
+                                if widget["id"] == widget_id:
+                                    for _ in range(4):
+                                        widget["data00"].append({
+                                            "link": "https://example.com",
+                                            "uuid": str(uuid.uuid4()),
+                                        })
                         v2 = await self.get_state(WidgetsV2)
                         yield type(v2).update_widget(widget_id)
                     yield type(self).sync_up_cloud
@@ -708,7 +717,41 @@ class WidgetsV2(Dashboard):
             if widget["id"] == id:
                 widget["data00"][0]["show_continents"] = str(val)
                 yield type(self).sync_up_cloud
+
+    @rx.event
+    def change_nols(self, val, id):
+        for widget in self.widgets:
+            if widget["id"] == id:
+                widget["data00"][0]["nols"] = val
+                raw_nols = widget["data00"][0].get("nols", 0)
+                try:
+                    target = max(0, int(raw_nols))
+                except (TypeError, ValueError):
+                    target = 0
                 
+                while len(widget["data00"]) - 1 < target:
+                    widget["data00"].append({
+                        "link": "https://example.com",
+                        "uuid": str(uuid.uuid4()),
+                    })
+                
+                while len(widget["data00"]) - 1 > target:
+                    widget["data00"].pop()
+
+                print(ceil(sqrt(len(widget["data00"]) - 1))),
+                
+                widget["data00"][0]["nog"] = ceil(sqrt(len(widget["data00"]) - 1))
+                yield type(self).sync_up_cloud
+                
+
+    @rx.event
+    def edit_link(self, val, id):
+        for widget in self.widgets:
+            if widget["type"] == "bookmarks_v2":
+                for x in widget["data00"][1:]:
+                    if x["uuid"] == id:
+                        x["link"] = val
+                            
 starttime = time.time()
 class System(rx.State):
     cpu: float = 0

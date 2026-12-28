@@ -1228,8 +1228,109 @@ def worldclock_widget(widget) -> rx.Component:
     )
 
 def bookmarks_widget(widget) -> rx.Component:
+    def edit(item) -> rx.Component:
+        return rx.hstack(
+            rx.text("Edit link: "),
+            rx.input(placeholder=item["link"], flex="1", surface="soft", value = item["link"], on_change = lambda val: WidgetsV2.edit_link(val, item["uuid"])),
+            align="center",
+            width="100%"
+    )
+    coll = widget["data00"][0]["nog"].to(str)
     return rx.box(
+        
         rx.vstack(
+            rx.hstack(
+                rx.icon('bookmark', size=26),
+                rx.text("Bookmarks", weight="bold", font_size="20px", trim="both"),
+                
+                rx.spacer(),
+                rx.dialog.root(
+                    rx.dialog.trigger(
+                        rx.icon('settings', size=16, opacity=0.5, _hover={"opacity":1}, transition = "all 0.3s ease"),
+                    ),
+                    rx.dialog.content(
+                        rx.vstack(
+                            rx.hstack(
+                                rx.text("Edit Widget: Bookmark", weight="bold"),
+                                rx.spacer(),
+                                rx.dialog.close(
+                                    rx.hstack(
+                                        rx.icon('save', size=16, opacity=0.5, _hover={"opacity": 1})
+                                    ),
+                                ),
+                                width="100%",
+                                align="center",
+                            ),
+                            
+                            rx.vstack(
+                                rx.text(f"Number of links slot: {widget["data00"][0]["nols"]}"),
+                                rx.segmented_control.root(
+                                    rx.foreach(
+                                        ["4", "8", "12", "16", "24", "32", "40", "48", "56", "64", "68"],
+                                        lambda item: rx.segmented_control.item(item, value=item),
+                                    ),
+                                    value = widget["data00"][0]["nols"],
+                                    on_change = lambda val: WidgetsV2.change_nols(val, widget["id"])
+                                ),
+                                rx.text("* Links will automatically deleted if slot are reduced.", opacity=0.5, font_size="12px"),
+                                width="100%",
+                                border= b,
+                                padding = "8px",
+                                border_radius=Setting.smoothness,
+                            ),
+                            rx.scroll_area(
+                                rx.vstack(
+                                    rx.foreach(
+                                        widget["data00"][1:],
+                                        lambda item: edit(item),
+                                    ),
+                                ),
+                             
+                                flex="1",
+                                width="100%",
+                            ),
+                            width="100%",
+                            height="100%",
+                        ),
+                        height="50vh",
+                        width="80vw",
+                    ),
+                ),
+                
+                rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, transition = "all 0.3s ease", on_click=Dashboard.delete_widget(widget["id"])),
+        
+                width="100%",
+                align="center"
+            ),
+            rx.scroll_area(
+                rx.grid(
+                    rx.foreach(
+                        widget["data00"][1:],
+                        lambda item: rx.hover_card.root(
+                            rx.hover_card.trigger(
+                                rx.hstack(
+                                    rx.icon('link', on_click=rx.redirect(item["link"], is_external=True), cursor = "pointer", opacity=0.5, _hover={"opacity": 1}, transition = "0.3s all ease"),
+                                    align="center",
+                                    justify="center",
+                                    border=b,
+                                    border_radius=Setting.smoothness,
+                                    width="100%", 
+                                    height="100%",
+                                ),
+                            ),
+                            rx.hover_card.content(
+                                rx.text(f"Preview Link: {item["link"]}"),
+                            ),
+                        ),
+                    ),
+                    grid_template_columns=f"repeat({coll}, minmax(0, 1fr))",
+                    gap = "8px",
+                    height="100%",
+                    width="100%",
+                ),
+                flex="1",
+                width="100%",
+            ),
             **props,
             aspect_ratio=f"{widget["length"]} / 1",
             padding="8px",
