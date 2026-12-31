@@ -505,6 +505,11 @@ class WidgetsV2(Dashboard):
                     
                     widget["data00"][1]["info_time"] = x[0]["time"]
                     widget["data00"][1]["info_date"] = x[0]["date"].replace("-", "/")
+
+                case "countdown_v2": 
+                    target = widget["data00"][0]["target"]
+                    name = widget["data00"][0]["name"]
+                    widget["data00"] = countdown_v2(target, name)
     
 # BUG FIXED: SYNCINGG every second.
 
@@ -749,6 +754,42 @@ class WidgetsV2(Dashboard):
                 for x in widget["data00"][1:]:
                     if x["uuid"] == id:
                         x["link"] = val
+
+    cd_field = ["", "", ""]
+    cd_processed = ""
+    cd_status = False
+    cd_name = ""
+
+    @rx.event
+    def edit_name_cd(self, val):
+        self.cd_name = val
+        
+    @rx.event
+    def edit_field_cd(self, field_index, val):
+        self.cd_field[int(field_index)] = val 
+        self.cd_status, self.cd_processed = validate_cd(self.cd_field)
+    
+        
+    @rx.event
+    def save_countdown(self, id):
+    
+        if not self.cd_status:
+            yield rx.toast.warning("Invalid date / time / timezone", position = "bottom-center")
+        else:
+            for widget in self.widgets:
+                if widget["id"] == id:
+
+                    widget["data00"][0]["target"] = self.cd_processed
+                    if self.cd_name: 
+                        widget["data00"][0]["name"] = self.cd_name
+                    yield type(self).clear_cd_field
+                    yield rx.toast.success("Saved", position = "bottom-center")
+    @rx.event
+    def clear_cd_field(self):
+        self.cd_field = ["", "", ""]
+        self.cd_processed = ""
+        self.cd_status = False
+        self.cd_name = ""
                             
 starttime = time.time()
 class System(rx.State):

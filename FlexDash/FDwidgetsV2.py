@@ -1073,7 +1073,7 @@ def worldclock_widget(widget) -> rx.Component:
                 ),
                 rx.spacer(),
                 rx.dialog.root(
-                    rx.dialog.trigger(rx.icon('settings', size=16, opacity=0.5, _hover={"opacity": 1.0})),
+                    rx.dialog.trigger(rx.icon('settings', size=16, opacity=0.5, _hover={"opacity": 1.0}, transtion = "0.3s all ease")),
                     rx.dialog.content(
                         rx.vstack(
                             rx.hstack(
@@ -1340,8 +1340,120 @@ def bookmarks_widget(widget) -> rx.Component:
     )
 
 def countdown_widget(widget) -> rx.Component:
+    def countdown_box(value, desc) -> rx.Component:
+        return rx.box(
+            rx.vstack(
+                rx.text(value, font_size="72px", weight="bold"),
+                rx.text(desc, position = "absolute", padding_top="100px"),
+                align="center", justify="center",
+                height="100%", width="100%"
+            ),
+            border = b, border_radius= Setting.smoothness,
+            align="center", justify="center",
+            width="100%", 
+            height="100%",
+            position = "relative"
+        )
+
     return rx.box(
         rx.vstack(
+            rx.hstack(
+                rx.icon('hourglass', size=26),
+                rx.vstack(
+                    rx.text(widget["data00"][0]["name"], font_size="20px", weight="bold", trim="both"),
+                    rx.text(widget["data00"][0]["target"], font_size="12px", opacity=0.5, trim="both"),
+                ),
+                rx.spacer(),
+                rx.dialog.root( 
+                    rx.dialog.trigger(rx.icon('settings', size=16, opacity=0.5, _hover={"opacity": 1}, transition = "0.3s all ease")),
+                    rx.dialog.content(
+                        rx.vstack(
+                            rx.hstack(
+                                rx.text("Edit Widget: Countdown", weight="bold"),
+                                rx.spacer(),
+                                rx.icon('save', size=16, opacity=0.5, _hover={"opacity": 1}, on_click=WidgetsV2.save_countdown(widget["id"])),
+                                rx.dialog.close(rx.icon('x', size=16, opacity=0.5, _hover = {"opacity": 1}, on_click=WidgetsV2.clear_cd_field()),),
+                                align="center",
+                                width="100%"
+                            ),
+                            rx.vstack(
+                                rx.hstack(
+                                    rx.text("Countdown Name"),
+                                    rx.spacer(),
+                                    rx.text("Texts", opacity=0.5),
+                                    width="100%",
+                                    align="center"
+                                ),
+                                rx.input(placeholder = "2027 Countdown", width="100%", value = WidgetsV2.cd_name, on_change = WidgetsV2.edit_name_cd),
+                                width="100%",
+                                spacing="1",
+                            ),
+                            rx.hstack(
+                                rx.vstack(
+                                    rx.hstack(
+                                        rx.text("Date"),
+                                        rx.spacer(),
+                                        rx.text("YYYY-MM-DD", opacity=0.5),
+                                        width="100%",
+                                        align="center"
+                                    ),
+                                    rx.input(placeholder = "2027-01-01", width="100%", value = WidgetsV2.cd_field[0], on_change= lambda val: WidgetsV2.edit_field_cd(0, val)),
+                                    width="49%",
+                                    spacing="0",
+                                ),
+                                rx.spacer(),
+                                rx.vstack(
+                                    rx.hstack(
+                                        rx.text("Time"),
+                                        rx.spacer(),
+                                        rx.text("HH:MM:SS", opacity=0.5),
+                                        width="100%",
+                                        align="center"
+                                    ),
+                                    rx.input(placeholder = "00:00:00", width="100%", value = WidgetsV2.cd_field[1], on_change= lambda val: WidgetsV2.edit_field_cd(1, val)),
+                                    width="49%",
+                                    spacing="0"
+                                ),
+                                width="100%",
+                                spacing="0"
+                            ),
+                            rx.vstack(
+                                rx.hstack(
+                                    rx.text("Timezone"),
+                                    rx.spacer(),
+                                    rx.text("+0000", opacity=0.5),
+                                    width="100%",
+                                    align="center"
+                                ),
+                                rx.input(placeholder = "+0800", width="100%", value = WidgetsV2.cd_field[2], on_change= lambda val: WidgetsV2.edit_field_cd(2, val)),
+                                width="49%",
+                                spacing="1"
+                            ),
+                            width="100%", height="100%",
+                        ),
+                        height="50vh",
+                        width="80vw",
+                    ),
+                ),
+                rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, transition = "0.3s ease all", on_click=Dashboard.delete_widget(widget["id"])),
+                align="center",
+                width="100%",
+                height="32px",
+            ),
+            rx.vstack(
+                rx.grid(
+                    countdown_box(widget["data00"][1]["days"], "Days"),
+                    countdown_box(widget["data00"][1]["hours"], "Hours"),
+                    countdown_box(widget["data00"][1]["minutes"], "Minutes"),
+                    countdown_box(widget["data00"][1]["seconds"], "Seconds"),
+                    columns = "2",
+                    gap = "8px",
+                    height="100%",
+                    width="100%"
+                ),
+                flex="1",
+                width="100%",
+            ),
             **props,
             aspect_ratio=f"{widget["length"]} / 1",
             padding="8px",

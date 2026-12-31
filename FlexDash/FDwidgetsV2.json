@@ -1,26 +1,26 @@
 [
     {
-        "name" : "Crypto", 
-        "desc" : "Whoa? New Crypto Widget", 
+        "name" : "Crypto",
+        "desc" : "Whoa? New Crypto Widget",
         "image": "/widget_store/cryptov2",
-        "available": true, 
-        "designed_name": "BITCOIN BTC", 
+        "available": true,
+        "designed_name": "BITCOIN BTC",
         "designed_type": "crypto_v2",
-        "designed_data00": [{}], 
+        "designed_data00": [{}],
         "designed_data01": "BTCUSDT",
-        "designed_data02": "15m", 
+        "designed_data02": "15m",
         "designed_data03": 0
     },
     {
-        "name" : "Checklist", 
-        "desc" : "A checklist for you to add anything, mark as done.", 
+        "name" : "Checklist",
+        "desc" : "A checklist for you to add anything, mark as done.",
         "image": "/widget_store/checklistv2",
-        "available": true, 
-        "designed_name": "Checklist", 
+        "available": true,
+        "designed_name": "Checklist",
         "designed_type": "checklist_v2",
-        "designed_data00": [], 
+        "designed_data00": [],
         "designed_data01": "",
-        "designed_data02": "", 
+        "designed_data02": "",
         "designed_data03": 0
     },
     {
@@ -28,11 +28,11 @@
         "desc" : "New Terra Countdown",
         "image" : "/widget_store/terracdv2",
         "available": true,
-        "designed_name": "Terra Countdown", 
+        "designed_name": "Terra Countdown",
         "designed_type": "terracd_v2",
-        "designed_data00": [{}], 
+        "designed_data00": [{}],
         "designed_data01": "",
-        "designed_data02": "", 
+        "designed_data02": "",
         "designed_data03": 0
     },
     {
@@ -45,7 +45,7 @@
         "designed_data00" : [],
         "designed_data01" : "",
         "designed_data02" : "",
-        "designed_data03" : 0 
+        "designed_data03" : 0
     },
     {
         "name": "Weather",
@@ -57,7 +57,7 @@
         "designed_data00" : [{"timezone": "+0800", "location": "Kuala Lumpur/Malaysia", "suggested_location": "", "show_country": "True"}],
         "designed_data01" : "",
         "designed_data02" : "",
-        "designed_data03" : 0 
+        "designed_data03" : 0
     },
     {
         "name": "World Clock",
@@ -69,32 +69,32 @@
         "designed_data00" : [{"timezone": "Singapore/Asia", "suggested_timezones": "", "show_continents": "True"}, {"h": "0", "m": "0", "s": "0"}],
         "designed_data01" : "",
         "designed_data02" : "",
-        "designed_data03" : 0 
+        "designed_data03" : 0
     },
     {
         "name": "Bookmarks",
         "desc": "A list where you can store multiple links there.",
-        "image": "",
+        "image": "/widget_store/bookmarksv2",
         "available": true,
         "designed_name" : "Bookmarks",
         "designed_type" : "bookmarks_v2",
         "designed_data00" : [{"nog": "1", "nols": "4"}],
         "designed_data01" : "",
         "designed_data02" : "",
-        "designed_data03" : 0 
+        "designed_data03" : 0
     },
     {
         "name": "Countdown",
         "desc": "Yes, a countdown, not Terra Countdown :D",
-        "image": "",
+        "image": "/widget_store/countdownv2",
         "available": true,
         "designed_name" : "Countdown",
         "designed_type" : "countdown_v2",
-        "designed_data00" : [],
+        "designed_data00" : [{"target": "2027-01-01 00:00:00 +0800", "name": "2027 Countdown"}, {"days": "0", "hours": "0", "minutes": "0", "seconds": "0"}],
         "designed_data01" : "",
         "designed_data02" : "",
-        "designed_data03" : 0 
-    },  
+        "designed_data03" : 0
+    },
     {
         "name": "Daily Quote",
         "desc": "Maybe useful to you? ",
@@ -105,6 +105,6 @@
         "designed_data00" : [],
         "designed_data01" : "",
         "designed_data02" : "",
-        "designed_data03" : 0 
+        "designed_data03" : 0
     }
-]   
+]

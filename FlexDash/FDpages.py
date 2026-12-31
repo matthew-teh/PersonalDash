@@ -57,6 +57,7 @@ def home() -> rx.Component:
                             Dashboard.update_widget_type("terracd_v1"),
                             Dashboard.update_widget_type("terracd_v2"),
                             Dashboard.update_widget_type("worldclock_v2"),
+                            Dashboard.update_widget_type("countdown_v2"),
                         ],
                         display="None",
                     ),

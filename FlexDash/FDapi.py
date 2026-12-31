@@ -1,5 +1,5 @@
 import requests, ntplib
-import os, typesense, ast, redis, json
+import os, typesense, ast, redis, json, re
 from typing import cast
 from zoneinfo import ZoneInfo
 from datetime import datetime, timezone, timedelta, UTC
@@ -345,3 +345,68 @@ def clock_v2_suggestions(area):
     results = "_".join(parts)
     
     return results
+
+def countdown_v2(target: str, name: str):
+    try: 
+        target_unix = datetime.strptime(target.strip(), "%Y-%m-%d %H:%M:%S %z").astimezone(UTC).timestamp()
+        
+        now = ntp.request(
+            host='localhost',
+            port='65516' if ENV == "DEV" else '60016',
+            version=3,
+            timeout=1
+        )
+    
+        remaining = max(0, int(target_unix - now.tx_time))
+    
+        days = remaining // 86400
+        hours = (remaining % 86400) // 3600
+        minutes = (remaining % 3600) // 60
+        seconds = remaining % 60
+    
+        response = [{
+            "target": target,
+            "name": name
+        },
+        {
+            "days" : str(days),
+            "hours" : str(hours),
+            "minutes" : str(minutes),
+            "seconds": str(seconds),
+        }]
+    
+        return response
+    except Exception as e:
+        print(e)
+        return [{"ERROR": "ERROR"}]
+
+def validate_cd(field : list):
+    date = (field[0] or "").strip()
+    time = (field[1] or "").strip()
+    tz = (field[2] or "").strip()
+
+    # Date
+    try:
+        datetime.strptime(date, "%Y-%m-%d")
+    except Exception as e:
+        return False, ""
+
+    # Time
+    try: 
+        datetime.strptime(time, "%H:%M:%S")
+    except Exception as e:
+        return False, ""
+
+    # Timezone
+    t = re.compile(r"^[+-](?:0\d|1[0-4])[0-5]\d$")
+    if not t.match(tz):
+        return False, ""
+
+    processed = f"{date} {time} {tz}"
+    try:
+        datetime.strptime(processed, "%Y-%m-%d %H:%M:%S %z")
+    except Exception as e:
+        print(e) # here shouldnt be any error
+        return True, ""
+
+    return True, processed
