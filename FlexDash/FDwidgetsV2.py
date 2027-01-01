@@ -1,7 +1,10 @@
 import reflex as rx
+from reflex.style import STYLE_PROP_SHORTHAND_MAPPING
 
 from .FDstates import *
 from . import FDcomponents
+
+b = rx.cond(Setting.appearance == "dark", "1px solid rgba(255, 255, 255, 0.1)", "1px solid rgba(0, 0, 0, 0.1)")
 
 props = {
     "overflow" : "hidden",
@@ -11,7 +14,14 @@ props = {
     "width" : "100%",
 }
 
-b = rx.cond(Setting.appearance == "dark", "1px solid rgba(255, 255, 255, 0.1)", "1px solid rgba(0, 0, 0, 0.1)")
+sprops = {
+    "border": b,
+    "border_radius": Setting.smoothness,
+    "padding": "8px",
+    "width": "100%",
+    "spacing": "1"
+}
+
 
 def space() -> rx.Component: # most uselful component ever.
     return rx.box(width="0.4cqw")
@@ -45,7 +55,7 @@ def crypto_widget(widget) -> rx.Component:
                         rx.dialog.content(
                             rx.vstack(
                                 rx.hstack(
-                                    rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
+                                    rx.text("Edit Widget: Crypto", weight="bold"),
                                     rx.dialog.close(
                                         rx.hstack(
                                             rx.icon("save", color=Setting.color["texts"], height="16px", width="auto", opacity=0.6, _hover={"opacity" : 1.0}, on_click=WidgetsV2.apply_c(widget["id"])),
@@ -57,49 +67,60 @@ def crypto_widget(widget) -> rx.Component:
                                     width="100%"
                                 ),
                                 rx.vstack(
-                                    rx.text("Name"),
-                                    rx.input(
-                                        value=WidgetsV2.wn,
-                                        placeholder=widget["name"],
-                                        on_change=lambda: WidgetsV2.set_wn,
-                                        width="100%",
-                                    ),
-                                    rx.text("Cryptocurrency USDT"),
-                                    rx.input(
-                                        value=WidgetsV2.currency,
-                                        placeholder=widget["data01"],
-                                        on_change=lambda: WidgetsV2.set_currency,
-                                        width="100%",
-                                    ),
-                                    rx.text("Interval"),
-                                    rx.segmented_control.root(
-                                        rx.segmented_control.item('1s', value="1s"),
-                                        rx.segmented_control.item('15m', value="15m"),
-                                        rx.segmented_control.item('1H', value="1h"),
-                                        rx.segmented_control.item('4H', value="4h"),
-                                        rx.segmented_control.item('1D', value="1d"),
-                                        width="100%",
-                                        on_change=lambda val: WidgetsV2.set_cinterval(widget["id"], val),
-                                        value = widget["data02"]
-                                    ),
-                                    rx.text("Widget Length"),
-                                    rx.segmented_control.root(
-                                        rx.foreach(
-                                            Setting.wprx,
-                                            lambda x: rx.segmented_control.item(x, value=x.to(str)),
-
+                                    rx.vstack(
+                                        rx.text("Name"),
+                                        rx.input(
+                                            value=WidgetsV2.wn,
+                                            placeholder=widget["name"],
+                                            on_change=lambda: WidgetsV2.set_wn,
+                                            width="100%",
                                         ),
-                                        on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
-                                        value = widget["length"].to(str),
-                                        width="100%",
+                                       **sprops 
                                     ),
-                                    width="100%"
+                                    rx.vstack(
+                                        rx.text("Cryptocurrency USDT"),
+                                        rx.input(
+                                            value=WidgetsV2.currency,
+                                            placeholder=widget["data01"],
+                                            on_change=lambda: WidgetsV2.set_currency,
+                                            width="100%",
+                                        ),
+                                        **sprops
+                                    ),
+                                    rx.vstack(
+                                        rx.text("Interval"),
+                                        rx.segmented_control.root(
+                                            rx.segmented_control.item('1s', value="1s"),
+                                            rx.segmented_control.item('15m', value="15m"),
+                                            rx.segmented_control.item('1H', value="1h"),
+                                            rx.segmented_control.item('4H', value="4h"),
+                                            rx.segmented_control.item('1D', value="1d"),
+                                            width="100%",
+                                            on_change=lambda val: WidgetsV2.set_cinterval(widget["id"], val),
+                                            value = widget["data02"]
+                                        ),
+                                        **sprops
+                                    ),
+                                    rx.vstack(
+                                        rx.text("Widget Length"),
+                                        rx.segmented_control.root(
+                                            rx.foreach(
+                                                Setting.wprx,
+                                                lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                                            ),
+                                            on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
+                                            value = widget["length"].to(str),
+                                            width="100%",
+                                        ),
+                                        **sprops
+                                    ),
+                                    width="100%",
+                                    spacing = "2"
                                 ),
                                 width="100%",
                                 height="100%",
                             ),
-                            width="25vw",
-                            padding="16px",
+                            width="80vw",
                             height="50vh",
                         ),
                         on_open_change= lambda: WidgetsV2.clear_wn,
@@ -164,30 +185,29 @@ def crypto_widget(widget) -> rx.Component:
         grid_column=f"span {widget["length"]}",
     )
 
-def render_tasks(item):
-    return rx.box(
-        rx.hstack(
-            rx.text(item["tasks"], font_size="0.8cqw", text_decoration=rx.cond(item["status"] == "completed", "line-through", "")),
-            rx.spacer(),
-            rx.icon(rx.cond(item["status"]=='completed', 'x', 'check'), width="0.8cqw", height="auto", opacity=0.5, _hover={"opacity": 1}, on_click=lambda: WidgetsV2.mark_tasks(item["uid"], item["wid"])),
-            space(),
-            rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, width="0.8cqw", height="auto", on_click=lambda :WidgetsV2.delete_tasks(item["uid"], item["wid"])),
-            align="center",
-            width="100%",
-            opacity=0.5,
-            _hover={"opacity": 1},
-            transition="all ease-in-out 0.2s",
-            spacing="0"
-        ),
-        padding = "0.4cqw",
-        border_radius=Setting.smoothness,
-        margin_bottom="0.1cqw",
-        width="100%",
-        background_color = Setting.color["widgets"],
-        border="1px solid rgba(255, 255, 255, 0.15)"
-    )
-
 def checklist_widget(widget) -> rx.Component:
+    def render_tasks(item) -> rx.Component:
+        return rx.box(
+            rx.hstack(
+                rx.text(item["tasks"], font_size="0.8cqw", text_decoration=rx.cond(item["status"] == "completed", "line-through", "")),
+                rx.spacer(),
+                rx.icon(rx.cond(item["status"]=='completed', 'x', 'check'), width="0.8cqw", height="auto", opacity=0.5, _hover={"opacity": 1}, on_click=lambda: WidgetsV2.mark_tasks(item["uid"], item["wid"])),
+                space(),
+                rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, width="0.8cqw", height="auto", on_click=lambda :WidgetsV2.delete_tasks(item["uid"], item["wid"])),
+                align="center",
+                width="100%",
+                opacity=0.5,
+                _hover={"opacity": 1},
+                transition="all ease-in-out 0.2s",
+                spacing="0"
+            ),
+            padding = "0.4cqw",
+            border_radius=Setting.smoothness,
+            margin_bottom="0.1cqw",
+            width="100%",
+            background_color = Setting.color["widgets"],
+            border="1px solid rgba(255, 255, 255, 0.15)"
+        )
     return rx.box(
         rx.vstack(
             rx.hstack(
@@ -210,7 +230,7 @@ def checklist_widget(widget) -> rx.Component:
                     rx.dialog.content(
                         rx.vstack(
                             rx.hstack(
-                                rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
+                                rx.text("Edit Widget: Checklist", weight="bold"),
                                 rx.dialog.close(
                                     rx.icon(
                                         'save',
@@ -236,25 +256,32 @@ def checklist_widget(widget) -> rx.Component:
                                 justify="between",
                                 width="100%",
                             ),
-                            rx.text("Name"),
-                            rx.input(
-                                placeholder = widget["name"],
-                                value = WidgetsV2.wn,
-                                on_change = lambda: WidgetsV2.set_wn,
-                                width="100%",
-                            ),
-                            rx.text("Widget Length"),
-                            rx.segmented_control.root(
-                                rx.foreach(
-                                    Setting.wprx,
-                                    lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                            rx.vstack(
+                                rx.text("Name"),
+                                rx.input(
+                                    placeholder = widget["name"],
+                                    value = WidgetsV2.wn,
+                                    on_change = lambda: WidgetsV2.set_wn,
+                                    width="100%",
                                 ),
-                                on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
-                                value= widget["length"].to(str),
-                                width="100%",
+                                **sprops
                             ),
+                            rx.vstack(
+                                rx.text("Widget Length"),
+                                rx.segmented_control.root(
+                                    rx.foreach(
+                                        Setting.wprx,
+                                        lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                                    ),
+                                    on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
+                                    value= widget["length"].to(str),
+                                    width="100%",
+                                ),
+                                **sprops
+                            ),
+                            width="100%",
                         ),
-                        width="25vw",
+                        width="80vw",
                         height="50vh",
                     ),
                     on_open_change= lambda: WidgetsV2.clear_wn,
@@ -332,7 +359,7 @@ def terracd_widget(widget) -> rx.Component:
                     rx.dialog.content(
                         rx.vstack(
                             rx.hstack(
-                                rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
+                                rx.text("Edit Widget: Terra Countdown", weight="bold"),
                                 rx.dialog.close(
                                     rx.icon(
                                         'save',
@@ -358,25 +385,33 @@ def terracd_widget(widget) -> rx.Component:
                                 justify="between",
                                 width="100%",
                             ),
-                            rx.text("Name"),
-                            rx.input(
-                                placeholder = widget["name"],
-                                value = WidgetsV2.wn,
-                                on_change = lambda: WidgetsV2.set_wn,
-                                width="100%",
-                            ),
-                            rx.text("Widget Length"),
-                            rx.segmented_control.root(
-                                rx.foreach(
-                                    Setting.wprx,
-                                    lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                            rx.vstack(
+                                rx.text("Name"),
+                                rx.input(
+                                    placeholder = widget["name"],
+                                    value = WidgetsV2.wn,
+                                    on_change = lambda: WidgetsV2.set_wn,
+                                    width="100%",
                                 ),
-                                on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
-                                value= widget["length"].to(str),
-                                width="100%",
+                                **sprops
                             ),
+                            rx.vstack(
+                                rx.text("Widget Length"),
+                                rx.segmented_control.root(
+                                    rx.foreach(
+                                        Setting.wprx,
+                                        lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                                    ),
+                                    on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
+                                    value= widget["length"].to(str),
+                                    width="100%",
+                                ),
+                                **sprops
+                            ),
+                            spacing="2",
+                            width="100%"
                         ),
-                        width="25vw",
+                        width="80vw",
                         height="50vh",
                     ),
                     on_open_change= lambda: WidgetsV2.clear_wn
@@ -456,7 +491,7 @@ def kanban_widget(widget) -> rx.Component:
                     rx.dialog.content(
                         rx.vstack(
                             rx.hstack(
-                                rx.text("EDIT WIDGET", weight="bold", font_size="16px"),
+                                rx.text("Edit widget: Kanban Widget", weight="bold"),
                                 rx.dialog.close(
                                     rx.icon(
                                         'save',
@@ -482,25 +517,32 @@ def kanban_widget(widget) -> rx.Component:
                                 justify="between",
                                 width="100%",
                             ),
-                            rx.text("Name"),
-                            rx.input(
-                                placeholder = widget["name"],
-                                value = WidgetsV2.wn,
-                                on_change = lambda: WidgetsV2.set_wn,
-                                width="100%",
-                            ),
-                            rx.text("Widget Length"),
-                            rx.segmented_control.root(
-                                rx.foreach(
-                                    Setting.wprx,
-                                    lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                            rx.vstack(
+                                rx.text("Name"),
+                                rx.input(
+                                    placeholder = widget["name"],
+                                    value = WidgetsV2.wn,
+                                    on_change = lambda: WidgetsV2.set_wn,
+                                    width="100%",
                                 ),
-                                on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
-                                value= widget["length"].to(str),
-                                width="100%",
+                                **sprops
                             ),
+                            rx.vstack(
+                                rx.text("Widget Length"),
+                                rx.segmented_control.root(
+                                    rx.foreach(
+                                        Setting.wprx,
+                                        lambda x: rx.segmented_control.item(x, value=x.to(str)),
+                                    ),
+                                    on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
+                                    value= widget["length"].to(str),
+                                    width="100%",
+                                ),
+                                **sprops
+                            ),
+                            width="100%",
                         ),
-                        width="25vw",
+                        width="80vw",
                         height="50vh",
                     ),
                     on_open_change= lambda: WidgetsV2.clear_wn,
@@ -851,23 +893,6 @@ def kanban_widget(widget) -> rx.Component:
         grid_column=f"span {widget["length"]}"
     )
 
-
-def weather_widget_component(item) -> rx.Component:
-    data = item.split("_")
-    return rx.vstack(
-        rx.text(data[3], weight="bold"),
-        rx.image(f"/weather_icons/{data[4]}", height="36px", width="auto", padding_right="4px"),
-        rx.text(f"{data[0]}°", weight="bold", font_size="24px"),
-        rx.hstack(rx.icon("thermometer", size=16), rx.text(f"{data[1]}°", weight="medium", trim="both"), spacing="1", align="center", height="16px", width="95%",),
-        rx.hstack(rx.icon("droplet", size=16), rx.text(f"{data[2]}%", weight="medium", trim="both"), spacing="1", align="center", height="16px", width="95%",),
-        height="100%",
-        width="100%",
-        border_radius="4px",
-        border = "1px solid rgba(255, 255, 255, 0.1)",
-        align="center",
-        spacing="1",
-        opacity=0.98,
-    )
     
 def suggestion_box(item, id, function) -> rx.Component:
     itemx = item.split("/")[0]
@@ -891,6 +916,22 @@ def weather_widget(widget) -> rx.Component:
     current = widget["data00"][1]["info"].split("_")
     suggestions = widget["data00"][0]["suggested_location"].split("_")
     location = data[0]["location"].split("/")
+    def weather_widget_component(item) -> rx.Component:
+        data = item.split("_")
+        return rx.vstack(
+            rx.text(data[3], weight="bold"),
+            rx.image(f"/weather_icons/{data[4]}", height="36px", width="auto", padding_right="4px"),
+            rx.text(f"{data[0]}°", weight="bold", font_size="24px"),
+            rx.hstack(rx.icon("thermometer", size=16), rx.text(f"{data[1]}°", weight="medium", trim="both"), spacing="1", align="center", height="16px", width="95%",),
+            rx.hstack(rx.icon("droplet", size=16), rx.text(f"{data[2]}%", weight="medium", trim="both"), spacing="1", align="center", height="16px", width="95%",),
+            height="100%",
+            width="100%",
+            border_radius="4px",
+            border = "1px solid rgba(255, 255, 255, 0.1)",
+            align="center",
+            spacing="1",
+            opacity=0.98,
+        )
     return rx.box(
         rx.vstack(
             rx.hstack(
@@ -932,6 +973,7 @@ def weather_widget(widget) -> rx.Component:
                                     align="center",
                                     width="100%",
                                 ),
+                                
                                 rx.scroll_area(
                                     rx.hstack(
                                         rx.foreach(
@@ -946,20 +988,14 @@ def weather_widget(widget) -> rx.Component:
                                     width="100%",
                                     border_radius=Setting.smoothness,
                                 ),
-                                border = b,
-                                width="100%",
-                                padding="8px",
-                                border_radius="8px",
+                                **sprops
                             ),
                             rx.hstack(
                                 rx.text(f"Timezone: {data[0]["timezone"]}", font_size="16px"),
                                 rx.spacer(),
                                 rx.button("Detect automatically", on_click= WidgetsV2.detect_timezone(widget["id"])),
-                                border =b,
-                                width="100%",
-                                padding = "8px",
-                                border_radius="8px",
-                                align="center"
+                                align="center",
+                                **sprops
                             ),
                             rx.hstack(
                                 rx.text("Show country: ", font_size="16px"),
@@ -968,10 +1004,7 @@ def weather_widget(widget) -> rx.Component:
                                     on_change = lambda val: WidgetsV2.toggle_weather(val, widget["id"]),
                                 ),
                                 align="center",
-                                width="100%",
-                                border = b,
-                                padding = "8px",
-                                border_Radius=Setting.smoothness
+                                **sprops
                             ),
                             width="100%",
                             height="100%"
@@ -1237,7 +1270,6 @@ def bookmarks_widget(widget) -> rx.Component:
     )
     coll = widget["data00"][0]["nog"].to(str)
     return rx.box(
-        
         rx.vstack(
             rx.hstack(
                 rx.icon('bookmark', size=26),
@@ -1261,7 +1293,22 @@ def bookmarks_widget(widget) -> rx.Component:
                                 width="100%",
                                 align="center",
                             ),
-                            
+                            rx.vstack(
+                                rx.text("Widget Length"),
+                                rx.segmented_control.root(
+                                    rx.foreach(
+                                        Setting.wprx,
+                                        lambda x: rx.segmented_control.item(x, value = x.to(str)),
+                                    ),
+                                    value = widget["length"].to(str),
+                                    on_change = WidgetsV2.set_length(widget["id"]),
+                                    width="100%"
+                                ),
+                                width="100%",
+                                border = b,
+                                padding="8px",
+                                border_radius = Setting.smoothness
+                            ),
                             rx.vstack(
                                 rx.text(f"Number of links slot: {widget["data00"][0]["nols"]}"),
                                 rx.segmented_control.root(
@@ -1285,14 +1332,16 @@ def bookmarks_widget(widget) -> rx.Component:
                                         lambda item: edit(item),
                                     ),
                                 ),
-                             
+                                border= b,
+                                padding="8px",
+                                border_radius = Setting.smoothness,
                                 flex="1",
                                 width="100%",
                             ),
                             width="100%",
                             height="100%",
                         ),
-                        height="50vh",
+                        height="80vh",
                         width="80vw",
                     ),
                 ),
@@ -1378,58 +1427,81 @@ def countdown_widget(widget) -> rx.Component:
                                 width="100%"
                             ),
                             rx.vstack(
-                                rx.hstack(
-                                    rx.text("Countdown Name"),
-                                    rx.spacer(),
-                                    rx.text("Texts", opacity=0.5),
+                                rx.vstack(
+                                    rx.hstack(
+                                        rx.text("Countdown Name"),
+                                        rx.spacer(),
+                                        rx.text("Texts", opacity=0.5),
+                                        width="100%",
+                                        align="center"
+                                    ),
+                                    rx.input(placeholder = "2027 Countdown", width="100%", value = WidgetsV2.cd_name, on_change = WidgetsV2.edit_name_cd),
                                     width="100%",
-                                    align="center"
+                                    spacing="1",
                                 ),
-                                rx.input(placeholder = "2027 Countdown", width="100%", value = WidgetsV2.cd_name, on_change = WidgetsV2.edit_name_cd),
-                                width="100%",
-                                spacing="1",
-                            ),
-                            rx.hstack(
-                                rx.vstack(
-                                    rx.hstack(
-                                        rx.text("Date"),
-                                        rx.spacer(),
-                                        rx.text("YYYY-MM-DD", opacity=0.5),
-                                        width="100%",
-                                        align="center"
+                                rx.hstack(
+                                    rx.vstack(
+                                        rx.hstack(
+                                            rx.text("Date"),
+                                            rx.spacer(),
+                                            rx.text("YYYY-MM-DD", opacity=0.5),
+                                            width="100%",
+                                            align="center"
+                                        ),
+                                        rx.input(placeholder = "2027-01-01", width="100%", value = WidgetsV2.cd_field[0], on_change= lambda val: WidgetsV2.edit_field_cd(0, val)),
+                                        width="49%",
+                                        spacing="0",
                                     ),
-                                    rx.input(placeholder = "2027-01-01", width="100%", value = WidgetsV2.cd_field[0], on_change= lambda val: WidgetsV2.edit_field_cd(0, val)),
-                                    width="49%",
-                                    spacing="0",
-                                ),
-                                rx.spacer(),
-                                rx.vstack(
-                                    rx.hstack(
-                                        rx.text("Time"),
-                                        rx.spacer(),
-                                        rx.text("HH:MM:SS", opacity=0.5),
-                                        width="100%",
-                                        align="center"
+                                    rx.spacer(),
+                                    rx.vstack(
+                                        rx.hstack(
+                                            rx.text("Time"),
+                                            rx.spacer(),
+                                            rx.text("HH:MM:SS", opacity=0.5),
+                                            width="100%",
+                                            align="center"
+                                        ),
+                                        rx.input(placeholder = "00:00:00", width="100%", value = WidgetsV2.cd_field[1], on_change= lambda val: WidgetsV2.edit_field_cd(1, val)),
+                                        width="49%",
+                                        spacing="0"
                                     ),
-                                    rx.input(placeholder = "00:00:00", width="100%", value = WidgetsV2.cd_field[1], on_change= lambda val: WidgetsV2.edit_field_cd(1, val)),
-                                    width="49%",
+                                    width="100%",
                                     spacing="0"
                                 ),
-                                width="100%",
-                                spacing="0"
-                            ),
-                            rx.vstack(
                                 rx.hstack(
-                                    rx.text("Timezone"),
+                                    rx.vstack(
+                                        rx.hstack(
+                                            rx.text("Timezone"),
+                                            rx.spacer(),
+                                            rx.text("+0000", opacity=0.5),
+                                            width="100%",
+                                            align="center"
+                                        ),
+                                        rx.input(placeholder = "+0800", width="100%", value = WidgetsV2.cd_field[2], on_change= lambda val: WidgetsV2.edit_field_cd(2, val)),
+                                        width="49%",
+                                        spacing="1"
+                                    ),
                                     rx.spacer(),
-                                    rx.text("+0000", opacity=0.5),
+                                    rx.vstack(
+                                        rx.text("Widget Length"),
+                                        rx.segmented_control.root(
+                                            rx.foreach(
+                                                Setting.wprx,
+                                                lambda x: rx.segmented_control.item(x, value = x.to(str)),
+                                            ),
+                                            value = widget["length"].to(str),
+                                            on_change = lambda val: WidgetsV2.set_length(widget["id"], val),
+                                            width="100%",
+                                        ),
+                                        spacing="1",
+                                        width="49%"
+                                    ),
                                     width="100%",
-                                    align="center"
+                                    spacing="0"
                                 ),
-                                rx.input(placeholder = "+0800", width="100%", value = WidgetsV2.cd_field[2], on_change= lambda val: WidgetsV2.edit_field_cd(2, val)),
-                                width="49%",
-                                spacing="1"
+                                **sprops
                             ),
+                            
                             width="100%", height="100%",
                         ),
                         height="50vh",
@@ -1481,6 +1553,41 @@ def quote_widget(widget) -> rx.Component:
                 rx.icon('quote', style={"transform": "scaleX(-1)"}, size=26),
                 rx.text("Quote of the day", weight="bold", trim="both", font_size="20px"),
                 rx.spacer(),
+                rx.dialog.root(
+                    rx.dialog.trigger(rx.icon('settings', size=16, opacity=0.5, _hover={"opacity": 1}, transition = "0.3s all ease")),
+                
+                    rx.dialog.content(
+                        rx.vstack(
+                            rx.hstack(
+                                rx.text("Edit Widget: Today Quote", weight="bold",),
+                                rx.spacer(),
+                                rx.dialog.close(
+                                    rx.hstack(
+                                        rx.icon('x', size=16, opacity=0.5, _hover={"opacity": 1}, transition = "0.3s all ease")
+                                    ),
+                                ),
+                                width="100%"
+                            ),
+                            rx.vstack(
+                                rx.text("Widget Length"),
+                                rx.segmented_control.root(
+                                    rx.foreach(
+                                        Setting.wprx,
+                                        lambda x: rx.segmented_control.item(x, value = x.to(str)),
+                                    ),
+                                    on_change= lambda val: WidgetsV2.set_length(widget["id"], val),
+                                    value = widget["length"].to(str),
+                                    width="100%",
+                                ),  
+                                **sprops
+                            ),
+                            spacing="2",
+                            width="100%"
+                        ),
+                        height="50vh",
+                        width="80vw",
+                    ),
+                ),
                 rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, transition = "0.3s all ease", on_click=Dashboard.delete_widget(widget["id"])),
                 align="center",
                 width="100%",
