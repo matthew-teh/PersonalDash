@@ -2,7 +2,7 @@ import requests, ntplib
 import os, typesense, ast, redis, json, re
 from typing import cast
 from zoneinfo import ZoneInfo
-from datetime import datetime, timezone, timedelta, UTC
+from datetime import datetime, timezone, timedelta, UTC, date
 from pytz import timezone
 from dotenv import load_dotenv
 
@@ -27,7 +27,14 @@ r = redis.Redis(
 
 ntp = ntplib.NTPClient()
 
-
+def make_ntp_req():
+    return ntp.request(
+        host='localhost',
+        port='65516' if ENV == "DEV" else '60016',
+        version=3,
+        timeout=1
+    )
+    
 def crypto_get_price(symbol="BTCUSDT", window="1m"):
     URL = "https://api.binance.com/api/v3/klines"
     sym = symbol.upper()
@@ -171,12 +178,7 @@ def worldclock_get_time(term: str = ""):
     if timezone_id == "":
         return [{}]
 
-    response = ntp.request(
-        host='localhost',
-        port='65516' if ENV == "DEV" else '60016',
-        version=3,
-        timeout=1
-    )
+    response = make_ntp_req()
     dt_utc = datetime.fromtimestamp(response.tx_time, tz=UTC)
     zoneinfo = ZoneInfo(timezone_id)
     dt_local = dt_utc.astimezone(zoneinfo)
@@ -186,12 +188,7 @@ def worldclock_get_time(term: str = ""):
     return [{"timezone": timezone_id.replace("/", ", ").replace("_", " "), "tz": dt_local.strftime('%z'), "date": date, "time": timex, "dst": str(dst)}]
 
 def terracd_get_countdown(formatted=True):
-    unix = ntp.request(
-        host='localhost',
-        port='65516' if ENV == "DEV" else '60016',
-        version=3,
-        timeout=1
-    ).tx_time
+    unix = make_ntp_req().tx_time
 
     ny_tz = timezone("America/New_York")
 
@@ -350,12 +347,7 @@ def countdown_v2(target: str, name: str):
     try: 
         target_unix = datetime.strptime(target.strip(), "%Y-%m-%d %H:%M:%S %z").astimezone(UTC).timestamp()
         
-        now = ntp.request(
-            host='localhost',
-            port='65516' if ENV == "DEV" else '60016',
-            version=3,
-            timeout=1
-        )
+        now = make_ntp_req()
     
         remaining = max(0, int(target_unix - now.tx_time))
     
@@ -363,7 +355,9 @@ def countdown_v2(target: str, name: str):
         hours = (remaining % 86400) // 3600
         minutes = (remaining % 3600) // 60
         seconds = remaining % 60
-    
+
+        passed = "True" if remaining <= 0 else "False"
+        
         response = [{
             "target": target,
             "name": name
@@ -373,6 +367,7 @@ def countdown_v2(target: str, name: str):
             "hours" : str(hours),
             "minutes" : str(minutes),
             "seconds": str(seconds),
+            "passed": passed,
         }]
     
         return response
@@ -410,3 +405,28 @@ def validate_cd(field : list):
         return True, ""
 
     return True, processed
+
+def get_daily_quote():
+    datetoday = str(date.today()).strip()
+    
+    if r.exists("quote"):
+        x =  json.loads(cast(str, r.get("quote")))
+        if x[0]["date"] != datetoday:
+            response = requests.get("https://zenquotes.io/api/today")
+            response.raise_for_status()
+            info = response.json()
+            r.set("quote", json.dumps(info))
+            x = info
+    else:
+        response = requests.get("https://zenquotes.io/api/today")
+        response.raise_for_status()
+        info = response.json()
+        r.set("quote", json.dumps(info))
+        x = info
+
+    data = x[0]
+    return [{
+        "quote": data["q"],
+        "author": data["a"],
+        "date": data["date"],
+    }]

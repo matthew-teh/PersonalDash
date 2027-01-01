@@ -100,7 +100,7 @@ def sidebar() -> rx.Component:
                 rx.cond(
                     Setting.expanded,                
                     rx.vstack(
-                        rx.text("FlexDash V9", weight="bold", font_size="24px", white_space="nowrap"),
+                        rx.text("FlexDash V10", weight="bold", font_size="24px", white_space="nowrap"),
                         rx.text(Auth.logged_username, font_size="18px", opacity=0.5),
                         spacing="0",    
                         width="100%",
@@ -399,7 +399,7 @@ def landing_footer() -> rx.Component:
             rx.image(src="/logo_light.svg", height="40px", width="auto", border_radius="8px", border="1px solid rgba(255, 255, 255, 0.25)"),
             rx.vstack(
                 rx.text("FlexDash", weight="bold", font_size="20px"),
-                rx.text("V6.7, 2026", opacity=0.6),
+                rx.text("V10, 2026 / 2027 ", opacity=0.6),
                 spacing="0",
                 height="100%"
             ),

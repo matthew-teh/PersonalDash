@@ -1340,6 +1340,7 @@ def bookmarks_widget(widget) -> rx.Component:
     )
 
 def countdown_widget(widget) -> rx.Component:
+
     def countdown_box(value, desc) -> rx.Component:
         return rx.box(
             rx.vstack(
@@ -1440,20 +1441,30 @@ def countdown_widget(widget) -> rx.Component:
                 width="100%",
                 height="32px",
             ),
-            rx.vstack(
-                rx.grid(
-                    countdown_box(widget["data00"][1]["days"], "Days"),
-                    countdown_box(widget["data00"][1]["hours"], "Hours"),
-                    countdown_box(widget["data00"][1]["minutes"], "Minutes"),
-                    countdown_box(widget["data00"][1]["seconds"], "Seconds"),
-                    columns = "2",
-                    gap = "8px",
-                    height="100%",
-                    width="100%"
+            rx.cond(
+                widget["data00"][1]["passed"] == "False",
+                rx.vstack(
+                    rx.grid(
+                        countdown_box(widget["data00"][1]["days"], "Days"),
+                        countdown_box(widget["data00"][1]["hours"], "Hours"),
+                        countdown_box(widget["data00"][1]["minutes"], "Minutes"),
+                        countdown_box(widget["data00"][1]["seconds"], "Seconds"),
+                        columns = "2",
+                        gap = "8px",
+                        height="100%",
+                        width="100%"
+                    ),
+                    flex="1",
+                    width="100%",
                 ),
-                flex="1",
-                width="100%",
+                rx.center(
+                    rx.vstack(
+                        rx.text("Time is passed.", weight="bold", trim="both", font_size="40px", padding = "8px", border =b , border_radius = Setting.smoothness),
+                    ),
+                    height="100%", width="100%"
+                ),
             ),
+            
             **props,
             aspect_ratio=f"{widget["length"]} / 1",
             padding="8px",
@@ -1463,8 +1474,49 @@ def countdown_widget(widget) -> rx.Component:
     )
 
 def quote_widget(widget) -> rx.Component:
+    data = widget["data00"][0]
     return rx.box(
         rx.vstack(
+            rx.hstack(
+                rx.icon('quote', style={"transform": "scaleX(-1)"}, size=26),
+                rx.text("Quote of the day", weight="bold", trim="both", font_size="20px"),
+                rx.spacer(),
+                rx.icon('trash', size=16, opacity=0.5, _hover={"opacity": 1}, transition = "0.3s all ease", on_click=Dashboard.delete_widget(widget["id"])),
+                align="center",
+                width="100%",
+            ),
+            rx.vstack(
+                rx.spacer(),
+                rx.vstack(
+                    rx.hstack(
+                        rx.text("❝", weight="bold", font_size="32px", trim="both"),
+                        rx.text(data["quote"], weight="bold"),
+                        spacing="2",
+                        align="start",
+                    ),
+                    rx.hstack(
+                        rx.text(f"— {data["author"]}", opacity = 0.5),
+                        align="center",
+                        justify="end",
+                        width="100%",
+                    ),
+                    border = b, border_radius = Setting.smoothness,
+                    padding = "20px",
+                    spacing = "1",
+                ),
+                rx.spacer(),
+
+                rx.hstack(
+                    rx.text(data["date"], opacity = 0.5),
+                    rx.hstack(rx.spacer(), rx.link("ZenQuotes", opacity = 0.5, href="https://zenquotes.io/", is_external= True), position = "absolute", width="100%", spacing="0"),
+                    width="100%",
+                    align="center",
+                    justify="center",
+                    position = "relative"
+                ),
+                flex="1",
+                width="100%",
+            ),
             **props,
             aspect_ratio=f"{widget["length"]} / 1",
             padding="8px",

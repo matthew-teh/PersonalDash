@@ -90,19 +90,19 @@
         "available": true,
         "designed_name" : "Countdown",
         "designed_type" : "countdown_v2",
-        "designed_data00" : [{"target": "2027-01-01 00:00:00 +0800", "name": "2027 Countdown"}, {"days": "0", "hours": "0", "minutes": "0", "seconds": "0"}],
+        "designed_data00" : [{"target": "2027-01-01 00:00:00 +0800", "name": "2027 Countdown"}, {"days": "0", "hours": "0", "minutes": "0", "seconds": "0", "passed": "False"}],
         "designed_data01" : "",
         "designed_data02" : "",
         "designed_data03" : 0
     },
     {
         "name": "Daily Quote",
-        "desc": "Maybe useful to you? ",
-        "image": "",
+        "desc": "Really inspirational, right?",
+        "image": "/widget_store/quotev2",
         "available": true,
         "designed_name" : "Quote of the day",
         "designed_type" : "quote_v2",
-        "designed_data00" : [],
+        "designed_data00" : [{"quote": "", "author": "", "date": ""}],
         "designed_data01" : "",
         "designed_data02" : "",
         "designed_data03" : 0

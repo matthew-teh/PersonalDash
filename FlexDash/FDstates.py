@@ -510,7 +510,10 @@ class WidgetsV2(Dashboard):
                     target = widget["data00"][0]["target"]
                     name = widget["data00"][0]["name"]
                     widget["data00"] = countdown_v2(target, name)
-    
+
+                case "quote_v2":
+                    widget["data00"] = get_daily_quote()
+                    yield type(self).sync_up_cloud
 # BUG FIXED: SYNCINGG every second.
 
     # Widget Global Editing
@@ -784,6 +787,7 @@ class WidgetsV2(Dashboard):
                         widget["data00"][0]["name"] = self.cd_name
                     yield type(self).clear_cd_field
                     yield rx.toast.success("Saved", position = "bottom-center")
+                    yield type(self).sync_up_cloud
     @rx.event
     def clear_cd_field(self):
         self.cd_field = ["", "", ""]
